@@ -19,7 +19,7 @@ Habits, goals, Pomodoro focus, personal finance, Kanban boards, and Notion sync 
 
 <br>
 
-**[Quick Start](#quick-start)** · **[Architecture](#architecture)** · **[Workspaces](#workspaces--features)** · **[AI Assistant & MCP](#talk-to-relife-with-ai-mcp)** · **[Notion Sync](#notion-integration)** · **[API](#api--integrations)** · **[Contributing](#contributing)** · **[Credits & Attribution](#credits--attribution)**
+**[Quick Start](#quick-start)** · **[Architecture](#architecture)** · **[Workspaces](#workspaces--features)** · **[Screenshots](#app-screenshots)** · **[AI Assistant & MCP](#talk-to-relife-with-ai-mcp)** · **[Notion Sync](#notion-integration)** · **[API](#api--integrations)** · **[Contributing](#contributing)** · **[Credits & Attribution](#credits--attribution)**
 
 <br>
 
@@ -67,8 +67,33 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 | **📋 Kanban** | Multi-board project kanban with drag-and-drop, label filtering, checklists, file attachments, and one-click card conversion into goals. |
 | **✅ Task** | Everyday to-dos synchronized with your Notion Task Database. Grouped by Today, Upcoming, and Completed with full undo support. |
 | **📅 Calendar** | Consolidated monthly and timeline view displaying scheduled events, dated tasks, and financial commitments in one place. |
+| **🎬 Films** | Personal watchlist & cinema journal connected to TMDB with rating notes and poster views. |
 | **📝 Notepad & Notes** | Notion-backed Markdown editor with live preview, auto RTL/LTR language detection, plus lightweight sticky notes for quick brain dumps. |
 | **⚙️ Settings** | Theme customization (Dark / Light Anthropic-inspired palettes), currency selector, notification triggers, and AI model / provider configuration. |
+
+<br>
+
+### 📸 App Screenshots
+
+<div align="center">
+
+| 📊 Overview Dashboard | ⏱️ Focus Workstation |
+| :---: | :---: |
+| <img src="docs/media/dashboard.webp" width="100%" alt="Overview Dashboard"> | <img src="docs/media/focus.webp" width="100%" alt="Focus Workstation"> |
+
+| 💳 Finance & E-Wallets | 📋 Kanban Workspace |
+| :---: | :---: |
+| <img src="docs/media/finance.webp" width="100%" alt="Finance Ledger"> | <img src="docs/media/kanban.webp" width="100%" alt="Kanban Workspace"> |
+
+| 🤖 AI Assistant Cockpit | 🎬 Films Journal |
+| :---: | :---: |
+| <img src="docs/media/assistant.webp" width="100%" alt="AI Assistant Cockpit"> | <img src="docs/media/films.webp" width="100%" alt="Films Journal"> |
+
+| ✅ Notion Task Management | 🔥 Daily Habits & Streaks |
+| :---: | :---: |
+| <img src="docs/media/task.webp" width="100%" alt="Task Management"> | <img src="docs/media/habittify.webp" width="100%" alt="Habittify"> |
+
+</div>
 
 ---
 
