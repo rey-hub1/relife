@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Commands the LifeOS assistant finishes with Jev alone, without a language model.">
+  <title>Jev only · LifeOS Dev</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/dev/style.css?v=dev-2">
+</head>
+<body>
+  <main class="dev">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Jev only</h1>
+        <ul class="chips" aria-label="Status">
+          <li class="chip" id="status" data-state="checking">Checking</li>
+          <li class="chip" id="count" hidden></li>
+        </ul>
+      </div>
+      <a class="btn" href="/#assistant">Open Assistant</a>
+    </header>
+
+    <p class="lead">What the assistant finishes without a language model. Jev reads the message, plain rules pull out the details, and anything unsure goes to the LLM. Click an example to copy it.</p>
+
+    <div class="toolbar">
+      <label class="search"><span class="sr-only">Filter commands</span><input id="filter" type="search" placeholder="Filter by command, example or intent" autocomplete="off"></label>
+      <div class="tabs" id="tabs" role="group" aria-label="Group"></div>
+    </div>
+
+    <p class="empty" id="empty" hidden>Nothing matches that.</p>
+    <div id="groups"></div>
+
+    <section class="block" id="rulesBlock">
+      <h2>Fixed rules</h2>
+      <p class="note">No Jev and no LLM. They work without a Typesafe key.</p>
+      <table class="grid"><thead><tr><th scope="col">Command</th><th scope="col">Examples</th><th scope="col">What it does</th></tr></thead><tbody id="rules"></tbody></table>
+    </section>
+
+    <section class="block" id="llmBlock">
+      <h2>Always the LLM</h2>
+      <p class="note">Jev’s reading is only a hint for these.</p>
+      <ul class="plain" id="llmOnly"></ul>
+    </section>
+
+    <section class="block" id="howBlock">
+      <h2>How Jev decides</h2>
+      <dl class="thresholds" id="thresholds"></dl>
+    </section>
+  </main>
+  <script src="/dev/app.js?v=dev-2" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/* The "how often" picker (assets/habit-repeat.js), shared by the Goals and Habit grid pages.
+   Console theme: hairline borders, no shadows, terracotta only for the chosen state. */
+.repeat-picker { display: grid; gap: 10px; min-width: 0; }
+.repeat-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+.repeat-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.repeat-mode {
+  min-height: 44px; padding: 8px 6px;
+  font: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; text-align: center;
+  color: var(--text); background: transparent;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-card, 8px);
+  cursor: pointer;
+}
+.repeat-mode:hover { border-color: var(--text-secondary); }
+.repeat-mode[aria-checked="true"] { color: var(--text); background: var(--accent-soft); border-color: var(--accent); }
+
+.repeat-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.repeat-days[hidden], .repeat-every[hidden] { display: none; }
+.repeat-day {
+  min-height: 44px; padding: 0;
+  font: inherit; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); background: transparent;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-card, 8px);
+  cursor: pointer;
+}
+.repeat-day:hover { border-color: var(--text-secondary); color: var(--text); }
+.repeat-day[aria-pressed="true"] { color: var(--color-accent-ink, #141413); background: var(--accent); border-color: var(--accent); }
+
+.repeat-every { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); }
+.repeat-every input {
+  width: 72px; min-height: 44px; padding: 0 10px;
+  font: inherit; font-family: var(--font-mono, ui-monospace, monospace); text-align: center;
+  color: var(--text); background: var(--surface-2, transparent);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-card, 8px);
+}
+
+.repeat-note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+
+.repeat-mode:focus-visible, .repeat-day:focus-visible, .repeat-every input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 380px) {
+  .repeat-modes { grid-template-columns: 1fr; }
+}

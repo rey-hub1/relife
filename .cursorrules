@@ -1,0 +1,34 @@
+# ReLife — Cursor AI Rules
+
+You are working on ReLife, a private self-hosted personal operating system built with PHP 8.5 + PostgreSQL 17 / MySQL 8.4, and a zero-build vanilla JavaScript iframe shell.
+
+Read `CLAUDE.md` and `AGENTS.md` for full context, conventions, and architectural details.
+
+## Core Rules & Invariants
+1. **PHP Runtime**: Use `declare(strict_types=1);`. Clean vanilla PHP with PDO prepared statements. Never leak credentials or plaintext keys in logs or responses.
+2. **Dual Database Migrations**: Every new table/column must be added to BOTH `lib/schema.php` in `life_os_schema_pgsql_init()` (PostgreSQL) AND a numbered migration in `life_os_migrate()` (MySQL). The current schema version is 9.
+3. **Session Locks**: Always invoke `session_write_close()` immediately after authentication and CSRF checks in any endpoint that performs network requests or slow computations (`weather.php`, `assistant.php`, `*-notion.php`).
+4. **API Validation**: `api_fields($body, $allowed)` in `lib/api_response.php` rejects unlisted fields with HTTP 422. Always `unset($body['action'])` before validating request bodies in actions.
+5. **Tool Schemas**: In `lib/assistant_tools.php`, empty properties in JSON schemas MUST be cast as `(object)[]`. An empty array `[]` will be rejected by LLM providers.
+6. **Task Validation**: Kanban cards require `board_id` and `column_id` (and reject `goal_id`). Goals require `goal_id` (and reject `board_id`/`column_id`). Do not send empty strings for irrelevant containers.
+7. **Secret Encryption**: Encrypt secrets with `secret_box_seal($value, 'lifeos-assistant|' . $userId . '|' . $field)`. Never write raw plaintext secrets to SQL or return them to browser clients.
+8. **Shell Routing**: New sub-apps must be registered in two places in `public_html/assets/os.js` (`UI_PAGES` array and hide loop in `route()`) as well as in `public_html/index.html`. Bump asset version `?v=` on changes.
+9. **Approval Gates**: Mutating actions are checked per-call via `assistant_call_is_mutating($name, $arguments)`. WhatsApp messages to any recipient other than the owner (`waha_owner`) are ALWAYS held for approval.
+
+## Testing & Linting Commands
+- PHP Unit & Integration Suite:
+  ```bash
+  php tests/assistant_test.php && php tests/api_test.php \
+    && php tests/obligations_test.php && php tests/kanban_goal_test.php \
+    && php tests/credentials_test.php && php tests/logout_test.php && php tests/proxy_test.php \
+    && php tests/habittify_logs_test.php && php tests/habittify_rollback_test.php \
+    && php tests/notepad_main_test.php && php tests/notepad_notion_test.php && php tests/habit_notion_test.php
+  ```
+- Node test suite:
+  ```bash
+  node --test tests/*.test.mjs
+  ```
+- PHP Lint:
+  ```bash
+  git ls-files '*.php' | xargs -n 1 php -l
+  ```

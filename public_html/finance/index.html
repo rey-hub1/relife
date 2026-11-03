@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/assets/storage.js?v=calendar-1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your Notion MoneyLine ledger inside ReLife: wallet balances, monthly income and spending.">
+  <title>Finance · ReLife Console</title>
+  <script>
+    try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="static/style.css?v=fin-25">
+  <script src="/assets/html-escape.js?v=issue19-1"></script>
+</head>
+<body>
+  <main class="finance">
+    <header class="top">
+      <div>
+        <h1>Finance</h1>
+        <p class="source">Read from and written to your Notion MoneyLine.</p>
+      </div>
+      <div class="month-nav" id="monthNav">
+        <button type="button" class="btn" id="prevMonth" aria-label="Previous month"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <span class="month" id="monthLabel" aria-live="polite"></span>
+        <button type="button" class="btn" id="nextMonth" aria-label="Next month"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="btn" id="refresh">Refresh</button>
+      </div>
+    </header>
+
+    <nav class="seg tabs" id="financeTabs" aria-label="Finance sections">
+      <button type="button" id="tabLedger" aria-pressed="true">Ledger</button>
+      <button type="button" id="tabCredit" aria-pressed="false">Credit</button>
+    </nav>
+
+    <div id="ledgerPanel">
+    <div class="alert" id="alert" role="alert" hidden>
+      <span id="alertText"></span>
+      <button type="button" class="btn" id="retry">Try again</button>
+    </div>
+
+    <div id="screen">
+      <section class="hero" id="hero" aria-label="Total balance">
+        <div class="hero-main" aria-hidden="true"><span class="sk" style="width:90px;height:12px;margin-bottom:6px;"></span><span class="sk" style="width:220px;height:28px;"></span></div>
+        <div class="alloc" aria-hidden="true"><span class="sk" style="width:100%;height:10px;"></span></div>
+        <div class="hero-month" aria-hidden="true">
+          <div><span class="sk" style="width:50%;height:12px;margin-bottom:4px;"></span><span class="sk" style="width:80%;height:16px;"></span></div>
+          <div><span class="sk" style="width:50%;height:12px;margin-bottom:4px;"></span><span class="sk" style="width:80%;height:16px;"></span></div>
+          <div><span class="sk" style="width:50%;height:12px;margin-bottom:4px;"></span><span class="sk" style="width:80%;height:16px;"></span></div>
+        </div>
+      </section>
+      <section class="wallet-cards" id="walletCards" aria-label="Wallets">
+        <div class="wcard" aria-hidden="true"><span class="sk" style="width:40%;height:14px;margin-bottom:6px;"></span><span class="sk" style="width:75%;height:18px;margin-bottom:6px;"></span><span class="sk" style="width:100%;height:10px;"></span></div>
+        <div class="wcard" aria-hidden="true"><span class="sk" style="width:40%;height:14px;margin-bottom:6px;"></span><span class="sk" style="width:75%;height:18px;margin-bottom:6px;"></span><span class="sk" style="width:100%;height:10px;"></span></div>
+        <div class="wcard" aria-hidden="true"><span class="sk" style="width:40%;height:14px;margin-bottom:6px;"></span><span class="sk" style="width:75%;height:18px;margin-bottom:6px;"></span><span class="sk" style="width:100%;height:10px;"></span></div>
+        <div class="wcard" aria-hidden="true"><span class="sk" style="width:40%;height:14px;margin-bottom:6px;"></span><span class="sk" style="width:75%;height:18px;margin-bottom:6px;"></span><span class="sk" style="width:100%;height:10px;"></span></div>
+      </section>
+
+      <div class="layout single">
+        <div class="main">
+          <section aria-labelledby="catHeading">
+            <h2 id="catHeading">Spending by category</h2>
+            <table class="table cats-table"><tbody id="cats">
+              <tr aria-hidden="true"><td><span class="sk" style="width:70%;height:12px;"></span></td><td><span class="sk" style="width:70px;height:12px;"></span></td></tr>
+              <tr aria-hidden="true"><td><span class="sk" style="width:50%;height:12px;"></span></td><td><span class="sk" style="width:80px;height:12px;"></span></td></tr>
+              <tr aria-hidden="true"><td><span class="sk" style="width:65%;height:12px;"></span></td><td><span class="sk" style="width:60px;height:12px;"></span></td></tr>
+              <tr aria-hidden="true"><td><span class="sk" style="width:40%;height:12px;"></span></td><td><span class="sk" style="width:75px;height:12px;"></span></td></tr>
+            </tbody></table>
+          </section>
+        </div>
+
+      </div>
+
+      <section class="cal" aria-labelledby="calHeading">
+        <div class="bar">
+          <h2 id="calHeading">Calendar</h2>
+          <p class="cal-stats" id="calStats"></p>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Net per day"></div>
+      </section>
+    </div>
+    </div>
+
+    <section id="creditPanel" hidden aria-label="Credit">
+      <div class="alert" id="creditAlert" role="alert" hidden>
+        <span id="creditAlertText"></span>
+        <button type="button" class="btn" id="creditRetry">Try again</button>
+      </div>
+      <p class="credit-notice" id="creditNotice" role="status" hidden></p>
+      <section class="summary" id="creditSummary" aria-label="Credit totals"></section>
+
+      <section class="credit-block" aria-labelledby="debtHeading">
+        <div class="bar">
+          <h2 id="debtHeading">Debts</h2>
+          <span class="credit-actions">
+            <button type="button" class="btn" id="creditRefresh">Refresh</button>
+            <button type="button" class="btn primary" id="debtToggle" aria-expanded="false" aria-controls="debtForm">Add debt</button>
+          </span>
+        </div>
+        <form class="panel credit-form" id="debtForm" hidden>
+          <div class="pair">
+            <div>
+              <label for="debtDirection">Kind</label>
+              <select id="debtDirection">
+                <option value="owed_to_me">Someone owes me (I lent money)</option>
+                <option value="i_owe">I borrowed money</option>
+                <option value="i_owe_goods">I bought on credit (not paid yet)</option>
+              </select>
+            </div>
+            <div>
+              <label for="debtPerson">Person</label>
+              <input id="debtPerson" maxlength="160" autocomplete="off" required>
+            </div>
+          </div>
+          <div class="pair">
+            <div>
+              <label for="debtAmount">Amount (Rp)</label>
+              <input id="debtAmount" type="number" min="100" step="1" inputmode="numeric" required>
+            </div>
+            <div id="debtWalletField">
+              <label for="debtWallet" id="debtWalletLabel">Wallet</label>
+              <select id="debtWallet"></select>
+            </div>
+          </div>
+          <div class="pair">
+            <div id="debtNoteField" hidden>
+              <label for="debtNote">What for</label>
+              <input id="debtNote" maxlength="120" placeholder="beli sepatu" autocomplete="off">
+            </div>
+            <div>
+              <label for="debtDue">Due date <span class="optional">optional</span></label>
+              <input id="debtDue" type="date">
+            </div>
+          </div>
+          <label for="debtPhone">WhatsApp number <span class="optional">optional, for reminders</span></label>
+          <input id="debtPhone" inputmode="tel" maxlength="32" placeholder="081234567890" autocomplete="off">
+          <p class="credit-hint" id="debtHint"></p>
+          <button type="submit" class="btn primary" id="debtSave">Save debt</button>
+        </form>
+
+        <h3 class="credit-sub">Owed to you</h3>
+        <table class="table">
+          <thead><tr><th>Person</th><th class="hide-s">Note</th><th class="hide-s">Due</th><th class="num">Open</th><th class="actions-col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="owedRows"></tbody>
+        </table>
+        <h3 class="credit-sub">You owe</h3>
+        <table class="table">
+          <thead><tr><th>Person</th><th class="hide-s">For</th><th class="hide-s">Due</th><th class="num">Open</th><th class="actions-col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="oweRows"></tbody>
+        </table>
+      </section>
+
+      <section class="credit-block" aria-labelledby="subHeading">
+        <div class="bar">
+          <h2 id="subHeading">Subscriptions</h2>
+          <button type="button" class="btn primary" id="subToggle" aria-expanded="false" aria-controls="subForm">Add subscription</button>
+        </div>
+        <p class="credit-hint">Each month a scheduled job (<code>tools/charge-recurring.php</code>) writes the bill to your ledger on its day. Until that job is installed a subscription is only a list entry. An amount of 0 means it changes every month and is never charged by itself.</p>
+        <form class="panel credit-form" id="subForm" hidden>
+          <div class="pair">
+            <div>
+              <label for="subName">Name</label>
+              <input id="subName" maxlength="160" autocomplete="off" required>
+            </div>
+            <div>
+              <label for="subAmount">Amount (Rp)</label>
+              <input id="subAmount" type="number" min="0" step="1" inputmode="numeric" placeholder="0 if it varies" required>
+            </div>
+          </div>
+          <div class="pair">
+            <div>
+              <label for="subWallet">Paid from</label>
+              <select id="subWallet" required></select>
+            </div>
+            <div>
+              <label for="subDay">Day of month</label>
+              <input id="subDay" type="number" min="1" max="31" step="1" inputmode="numeric" required>
+            </div>
+          </div>
+          <label for="subCategory">Category</label>
+          <select id="subCategory"></select>
+          <button type="submit" class="btn primary" id="subSave">Save subscription</button>
+        </form>
+        <table class="table">
+          <thead><tr><th>Name</th><th class="hide-s">Day</th><th class="hide-s">Wallet</th><th class="num">Amount</th><th class="actions-col"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="subRows"></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="static/app.js?v=fin-27"></script>
+  <script type="module" src="static/credit.js?v=credit-1"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+.secrets/
+/config.php
+.npm-cache/
+public_html/habittify/storage/*.db*
+edi-life-os-shared-host.zip
+/intro.gif
+node_modules/
+.env
+.env.*
+!.env.example
+/config.test.php
+/vendor/
+/.phpunit.cache/
+.hallmark/
+.impeccable/
+public_html/.hallmark/
+graphify-out/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+.git.bak/
+*.bak

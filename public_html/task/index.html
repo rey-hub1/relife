@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/assets/storage.js?v=calendar-1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your Notion Task Database, with due dates and types, inside ReLife.">
+  <title>Task · ReLife Console</title>
+  <script>
+    try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../../tokens.css">
+  <link rel="stylesheet" href="static/style.css?v=task-10">
+  <script src="/assets/html-escape.js?v=issue19-1"></script>
+  <script src="/assets/app-dialog.js?v=dialog-1" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="page-header">
+      <div class="page-title">
+        <h1>Task</h1>
+        <span class="open-count" id="openCount"></span>
+      </div>
+      <div class="header-actions">
+        <span class="save-status" id="saveStatus" role="status" data-state="syncing">Loading…</span>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+      </div>
+    </header>
+
+    <section class="task-workspace">
+      <aside class="task-sidebar" aria-label="Task views and lists">
+        <div class="sidebar-inner">
+          <nav class="view-list" id="viewList" aria-label="Views">
+            <div class="view-item skeleton" aria-hidden="true"><span class="sk sk-icon"></span><span class="sk sk-name"></span></div>
+            <div class="view-item skeleton" aria-hidden="true"><span class="sk sk-icon"></span><span class="sk sk-name"></span></div>
+            <div class="view-item skeleton" aria-hidden="true"><span class="sk sk-icon"></span><span class="sk sk-name"></span></div>
+            <div class="view-item skeleton" aria-hidden="true"><span class="sk sk-icon"></span><span class="sk sk-name"></span></div>
+          </nav>
+          <div class="sidebar-heading">
+            <h2>Tipe</h2>
+          </div>
+          <nav class="view-list" id="customLists" aria-label="Tipe"></nav>
+        </div>
+      </aside>
+
+      <section class="task-column" aria-labelledby="viewTitle">
+        <div class="task-column-head">
+          <div class="view-head">
+            <h2 id="viewTitle">Open</h2>
+            <p id="viewHint"></p>
+          </div>
+          <div class="column-actions">
+            <label class="sr-only" for="sortSelect">Sort tasks</label>
+            <select id="sortSelect" class="select">
+              <option value="smart">Smart order</option>
+              <option value="due">Due date</option>
+              <option value="created">Newest first</option>
+              <option value="title">Name</option>
+            </select>
+            <button type="button" class="ghost-btn" id="refreshBtn">Refresh</button>
+          </div>
+        </div>
+
+        <form class="quick-add" id="quickAdd">
+          <label class="sr-only" for="quickTitle">New task</label>
+          <div class="quick-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <input id="quickTitle" maxlength="300" placeholder="Add a task… press Enter to save" autocomplete="off" dir="auto">
+          </div>
+          <label class="sr-only" for="quickTipe">Tipe for the new task</label>
+          <select id="quickTipe" class="select" title="Tipe"><option value="">No tipe</option></select>
+          <label class="sr-only" for="quickDue">Due date</label>
+          <div class="date-field" data-empty>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg>
+            <span class="date-hint" aria-hidden="true">Due</span>
+            <input id="quickDue" type="date" title="Due date">
+          </div>
+          <button type="submit" class="btn-primary">Add</button>
+        </form>
+
+        <ol class="task-list" id="taskList" aria-label="Tasks">
+          <li class="task skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-title"></span><span class="sk sk-tipe"></span><span class="sk sk-due"></span></li>
+          <li class="task skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-title"></span><span class="sk sk-tipe"></span><span class="sk sk-due"></span></li>
+          <li class="task skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-title"></span><span class="sk sk-tipe"></span><span class="sk sk-due"></span></li>
+          <li class="task skeleton" aria-hidden="true"><span class="sk sk-check"></span><span class="sk sk-title"></span><span class="sk sk-tipe"></span><span class="sk sk-due"></span></li>
+        </ol>
+        <div class="empty-state" id="emptyState" data-state="empty" hidden>
+          <strong id="emptyTitle">Nothing here yet</strong>
+          <span id="emptyText">Add a task above to get started.</span>
+        </div>
+
+        <details class="done-section" id="doneSection" hidden>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            <span id="doneLabel">Completed</span>
+            <span class="done-count" id="doneCount"></span>
+          </summary>
+          <div class="done-tools"><button type="button" class="ghost-btn danger" id="clearDoneBtn">Clear completed</button></div>
+          <ol class="task-list" id="doneList" aria-label="Completed tasks"></ol>
+        </details>
+      </section>
+
+      <aside class="task-detail" id="taskDetail" aria-label="Task details" hidden>
+        <div class="detail-inner">
+          <div class="detail-head">
+            <label class="check" title="Mark complete">
+              <input type="checkbox" id="detailDone">
+              <span aria-hidden="true"></span>
+              <span class="sr-only">Completed</span>
+            </label>
+            <label class="sr-only" for="detailTitle">Task name</label>
+            <textarea id="detailTitle" class="detail-title" rows="1" maxlength="300" dir="auto" placeholder="Task name"></textarea>
+            <button type="button" class="icon-btn" id="closeDetail" title="Close" aria-label="Close details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+
+          <p class="detail-habit" id="detailHabit" hidden></p>
+
+          <div class="detail-fields">
+            <div class="field">
+              <label for="detailDue">Due date</label>
+              <div class="date-field" data-empty>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg>
+                <span class="date-hint" aria-hidden="true">Not set</span>
+                <input type="date" id="detailDue">
+              </div>
+            </div>
+            <div class="field">
+              <label for="detailDate">Date</label>
+              <div class="date-field" data-empty>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg>
+                <span class="date-hint" aria-hidden="true">Not set</span>
+                <input type="date" id="detailDate">
+              </div>
+            </div>
+            <div class="field">
+              <label for="detailTipe">Tipe</label>
+              <select id="detailTipe" class="select"></select>
+            </div>
+          </div>
+
+          <footer class="detail-foot">
+            <p class="detail-meta" id="detailMeta"></p>
+            <button type="button" class="ghost-btn danger" id="deleteTask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button>
+          </footer>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="static/app.js?v=task-9" defer></script>
+</body>
+</html>

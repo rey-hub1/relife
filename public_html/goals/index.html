@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/assets/storage.js?v=calendar-1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Set goals, break them into steps, and watch your progress grow.">
+  <title>Goals · ReLife Console</title>
+  <script>
+    (function () {
+      try {
+        var t = appStorage.getItem("edi_goals_theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../tokens.css">
+  <link rel="stylesheet" href="assets/styles/style.css?v=goals-habits-1">
+  <link rel="stylesheet" href="/assets/habit-repeat.css?v=repeat-1">
+  <script src="/assets/html-escape.js?v=issue19-1"></script>
+  <script src="/assets/app-dialog.js?v=dialog-1" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="page-header">
+      <div class="title-block">
+        <h1 id="pageTitle">Goals</h1>
+        <p class="page-intro" id="pageIntro">Turn your plans into steady progress.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" id="viewToggle">Habit grid</button>
+        <button type="button" class="btn-primary" id="newGoalBtn">+ New goal</button>
+      </div>
+    </header>
+
+    <div id="goalsView">
+    <section class="today-strip" id="todayStrip" aria-label="Today's habits" hidden>
+      <div class="today-head">
+        <h2>Today</h2>
+        <span class="today-count" id="todayCount"></span>
+        <button type="button" class="link-btn" id="addHabitBtn">+ Add habit</button>
+      </div>
+      <div class="today-chips" id="todayChips"></div>
+    </section>
+
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="seg" id="statusFilter" role="group" aria-label="Filter by status"></div>
+      <select class="select" id="categoryFilter" aria-label="Filter by category" hidden></select>
+    </div>
+
+    <main id="goalsMain" class="goals-grid" aria-live="polite">
+      <article class="goal-card skeleton" aria-hidden="true" style="pointer-events: none;">
+        <div class="goal-card-top">
+          <span class="sk" style="width: 60%; height: 18px;"></span>
+          <span class="sk sk-pill" style="width: 38px; height: 18px;"></span>
+        </div>
+        <p class="goal-card-caption"><span class="sk" style="width: 40%; height: 12px; margin-top: 6px;"></span></p>
+        <div class="progress-track" style="margin-top: 12px;"><span class="sk" style="width: 45%; height: 6px;"></span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+          <span class="sk sk-pill" style="width: 70px; height: 18px;"></span>
+          <span class="sk" style="width: 55px; height: 13px;"></span>
+        </div>
+      </article>
+      <article class="goal-card skeleton" aria-hidden="true" style="pointer-events: none;">
+        <div class="goal-card-top">
+          <span class="sk" style="width: 75%; height: 18px;"></span>
+          <span class="sk sk-pill" style="width: 38px; height: 18px;"></span>
+        </div>
+        <p class="goal-card-caption"><span class="sk" style="width: 50%; height: 12px; margin-top: 6px;"></span></p>
+        <div class="progress-track" style="margin-top: 12px;"><span class="sk" style="width: 70%; height: 6px;"></span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+          <span class="sk sk-pill" style="width: 60px; height: 18px;"></span>
+          <span class="sk" style="width: 55px; height: 13px;"></span>
+        </div>
+      </article>
+      <article class="goal-card skeleton" aria-hidden="true" style="pointer-events: none;">
+        <div class="goal-card-top">
+          <span class="sk" style="width: 50%; height: 18px;"></span>
+          <span class="sk sk-pill" style="width: 38px; height: 18px;"></span>
+        </div>
+        <p class="goal-card-caption"><span class="sk" style="width: 35%; height: 12px; margin-top: 6px;"></span></p>
+        <div class="progress-track" style="margin-top: 12px;"><span class="sk" style="width: 25%; height: 6px;"></span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+          <span class="sk sk-pill" style="width: 65px; height: 18px;"></span>
+          <span class="sk" style="width: 55px; height: 13px;"></span>
+        </div>
+      </article>
+      <article class="goal-card skeleton" aria-hidden="true" style="pointer-events: none;">
+        <div class="goal-card-top">
+          <span class="sk" style="width: 65%; height: 18px;"></span>
+          <span class="sk sk-pill" style="width: 38px; height: 18px;"></span>
+        </div>
+        <p class="goal-card-caption"><span class="sk" style="width: 45%; height: 12px; margin-top: 6px;"></span></p>
+        <div class="progress-track" style="margin-top: 12px;"><span class="sk" style="width: 90%; height: 6px;"></span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+          <span class="sk sk-pill" style="width: 80px; height: 18px;"></span>
+          <span class="sk" style="width: 55px; height: 13px;"></span>
+        </div>
+      </article>
+    </main>
+
+    <section class="empty-state" id="emptyState" hidden>
+      <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+      <h2>Set your first goal</h2>
+      <p>Pick something you want to reach, like “Read 12 books” or “Save for a laptop”. Start with just a name — you can add steps and details later.</p>
+      <button type="button" class="btn-primary" id="emptyNewBtn">+ New goal</button>
+    </section>
+    </div>
+
+    <section class="habits-view" id="habitsView" hidden>
+      <iframe class="habits-frame" id="habitsFrame" title="Habit grid"></iframe>
+    </section>
+  </div>
+
+  <!-- Create / edit goal -->
+  <dialog class="goal-dialog" id="wizardModal" aria-labelledby="wizardTitle" autofocus>
+    <form class="dialog-form" id="wizardForm" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="wizardTitle">New goal</h2>
+        <button type="button" class="icon-btn" id="closeWizard" title="Close" aria-label="Close">×</button>
+      </div>
+
+      <div class="dialog-body">
+        <p class="draft-note" id="draftNote" hidden>
+          <span>Restored your unsaved changes.</span>
+          <button type="button" class="link-btn" id="discardDraftBtn">Start over</button>
+        </p>
+
+        <input type="hidden" id="goalId">
+
+        <label class="field">
+          <span>What do you want to achieve?</span>
+          <input class="input" id="gTitle" maxlength="120" placeholder="e.g. Run a half-marathon" autocomplete="off">
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Category <em>(optional)</em></span>
+            <input class="input" id="gCategory" maxlength="40" placeholder="Health, Career, Finance…" list="categoryList" autocomplete="off">
+            <datalist id="categoryList"></datalist>
+          </label>
+          <label class="field">
+            <span>Due date <em>(optional)</em></span>
+            <input class="input" id="gDeadline" type="date">
+          </label>
+        </div>
+
+        <fieldset class="field choice-group">
+          <legend>How will you track progress?</legend>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="progressSource" value="checklist" checked>
+              <span class="choice-body"><strong>Checklist</strong><small>Break it into steps and tick them off.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="progressSource" value="measure">
+              <span class="choice-body"><strong>Numbers</strong><small>Move a number toward a target, like 12 books.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="progressSource" value="money">
+              <span class="choice-body"><strong>Money</strong><small>Track balance or income automatically from Finance.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="progressSource" value="habit">
+              <span class="choice-body"><strong>Habit</strong><small>Count the days you complete a habit.</small></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="source-panel" data-source="checklist">
+          <div class="field">
+            <span>Steps <em>(optional — you can add them later)</em></span>
+            <div class="task-editor">
+              <input class="input" id="taskTitle" maxlength="150" placeholder="Add a step, then press Enter" autocomplete="off">
+              <button type="button" class="btn-ghost" id="addTaskBtn">Add</button>
+            </div>
+          </div>
+          <ul class="task-list" id="taskPreview"></ul>
+        </div>
+
+        <div class="source-panel" data-source="measure" hidden>
+          <div id="wizardMeasures"></div>
+          <button type="button" class="btn-ghost" id="addMeasureBtn">+ Add another number</button>
+        </div>
+
+        <div class="source-panel" data-source="money" hidden>
+          <label class="field"><span>Money goal</span><select class="select" id="gMoneyKind"><option value="balance">Total balance</option><option value="monthly">Income per month</option><option value="weekly">Income per week</option></select></label>
+          <label class="field"><span>Target (Rp)</span><input class="input" id="gMoneyTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="10000000"></label>
+          <p class="hint">Automatically follows Finance. Income excludes transfers and balance adjustments; weeks run Monday to Sunday.</p>
+        </div>
+
+        <div class="source-panel" data-source="habit" hidden>
+          <label class="field">
+            <span>Habit</span>
+            <select class="select" id="gHabit"></select>
+          </label>
+          <label class="field" id="newHabitField">
+            <span>Habit name <em>(what you'll do each day — optional)</em></span>
+            <input class="input" id="gHabitName" maxlength="80" placeholder="Same as the goal name" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Days to complete</span>
+            <input class="input" id="gHabitTarget" type="number" min="1" step="1" value="24">
+          </label>
+          <p class="hint">You check in each day on the goal card or in the Today bar. Every day with a check-in between the start and due dates counts once.</p>
+        </div>
+
+        <details class="more" id="moreDetails">
+          <summary>More details <em>(optional)</em></summary>
+          <div class="more-body">
+            <label class="field">
+              <span>Description</span>
+              <textarea class="textarea" id="gSpecific" rows="2" maxlength="500" placeholder="What exactly do you want to end up with?"></textarea>
+            </label>
+            <label class="field">
+              <span>Why does it matter?</span>
+              <textarea class="textarea" id="gRelevant" rows="2" maxlength="400" placeholder="A reason you can come back to when motivation dips."></textarea>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>Priority</span>
+                <select class="select" id="gPriority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Start date</span>
+                <input class="input" id="gStart" type="date">
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="dialog-foot">
+        <p class="form-error" id="wizardError" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="cancelWizard">Cancel</button>
+          <button type="submit" class="btn-primary" id="wizardSubmit">Create goal</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Goal detail -->
+  <dialog class="goal-dialog" id="detailModal" aria-labelledby="detailTitle" autofocus>
+    <div class="dialog-head">
+      <div class="detail-heading">
+        <h2 id="detailTitle">Goal</h2>
+        <p class="detail-meta" id="detailMeta"></p>
+      </div>
+      <div class="dialog-head-actions">
+        <button type="button" class="btn-ghost" id="editGoalBtn">Edit</button>
+        <button type="button" class="icon-btn" id="closeDetail" title="Close" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+      <section class="detail-progress" aria-label="Progress">
+        <strong class="detail-pct" id="progressLabel">0%</strong>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <span class="detail-count" id="progressCount"></span>
+      </section>
+
+      <dl class="detail-about" id="detailAbout" hidden></dl>
+
+      <section class="habit-panel" id="habitPanel" hidden>
+        <div class="habit-today">
+          <div>
+            <strong id="habitName"></strong>
+            <small id="habitTodayLabel"></small>
+          </div>
+          <button type="button" class="btn-ghost habit-checkin" id="detailCheckin" aria-pressed="false">Check in today</button>
+        </div>
+        <div class="cal">
+          <div class="cal-head">
+            <strong id="calMonth"></strong>
+            <span class="cal-nav">
+              <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month">‹</button>
+              <button type="button" class="icon-btn" id="calNext" aria-label="Next month">›</button>
+            </span>
+          </div>
+          <div class="cal-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <div class="cal-grid" id="calGrid" role="group" aria-label="Daily check-ins"></div>
+        </div>
+        <div class="habit-foot">
+          <div class="milestones" id="habitMilestones"></div>
+          <button type="button" class="link-btn" id="openHabitGrid">Manage habits</button>
+        </div>
+      </section>
+      <section class="measures-section" id="detailMeasures" aria-label="Numbers" hidden></section>
+
+      <section class="detail-section" id="detailTaskSection">
+        <h3>Steps</h3>
+        <ul class="task-list" id="tasksList"></ul>
+        <form class="add-task-row" id="addTaskForm">
+          <input class="input" id="newTaskInput" maxlength="150" placeholder="Add a step…" aria-label="New step" autocomplete="off" required>
+          <button type="submit" class="btn-ghost">Add</button>
+        </form>
+      </section>
+
+      <section class="detail-section">
+        <h3>Notes</h3>
+        <textarea class="textarea" id="goalNotes" rows="3" maxlength="2000" placeholder="Wins, blockers, ideas…" aria-label="Notes"></textarea>
+      </section>
+    </div>
+
+    <div class="dialog-foot dialog-foot-quiet">
+      <button type="button" class="link-btn danger" id="deleteGoalBtn">Delete goal</button>
+    </div>
+  </dialog>
+
+  <!-- Quick add habit -->
+  <dialog class="goal-dialog habit-dialog" id="habitDialog" aria-labelledby="habitDialogTitle" autofocus>
+    <form class="dialog-form" id="habitForm" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h2 id="habitDialogTitle">New habit</h2>
+        <button type="button" class="icon-btn" id="closeHabitDialog" title="Close" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="habit-preview is-empty" id="habitPreview" aria-hidden="true">
+          <span class="habit-preview-box"></span>
+          <span class="habit-preview-text"><strong id="habitPreviewName">Your new habit</strong><small id="habitPreviewRepeat">Every day</small></span>
+        </div>
+        <label class="field">
+          <span>What will you do?</span>
+          <input class="input" id="habitNameInput" maxlength="80" placeholder="e.g. Read one page" autocomplete="off">
+        </label>
+        <div id="habitRepeat"></div>
+        <label class="field">
+          <span>Category <em>(optional)</em></span>
+          <select class="select" id="habitCategory"><option value="">Uncategorized</option></select>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <p class="form-error" id="habitError" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="cancelHabit">Cancel</button>
+          <button type="submit" class="btn-primary" id="habitSubmit">Add habit</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/assets/goal-progress.js?v=money-2" defer></script>
+  <script src="/assets/habit-repeat.js?v=repeat-1" defer></script>
+  <script src="assets/scripts/app.js?v=repeat-1" defer></script>
+</body>
+</html>

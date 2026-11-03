@@ -1,0 +1,255 @@
+// Render board content (columns and cards) - simplified inline approach
+function closeColumnMenus() {
+  document.querySelectorAll('.column-actions-menu').forEach(menu => { menu.hidden = true; });
+  document.querySelectorAll('.column-actions').forEach(button => button.setAttribute('aria-expanded', 'false'));
+}
+
+function renderBoardContent() {
+  const container = $('columnsContainer');
+  if (!container) return;
+
+  if (state.allProjects) {
+    renderAllProjectsContent();
+    return;
+  }
+
+  const board = getActiveBoard();
+  if (!board) {
+    container.innerHTML = '<div class="empty-board"><h3>No boards</h3><p>Create a board to get started</p></div>';
+    return;
+  }
+
+  $('boardMain').dataset.background = safeBoardBackground(board.background);
+  $('boardHeading').textContent = board.name;
+  $('boardDescription').textContent = board.description || 'Your ideas, one step closer to done.';
+  $('boardDescription').hidden = false;
+  container.innerHTML = '';
+
+  board.columns.forEach(column => {
+    const colEl = document.createElement('div');
+    colEl.className = 'column';
+    colEl.dataset.columnId = column.id;
+    colEl.dataset.stage = kanbanStage(column.name);
+    const visibleCards = column.cards.filter(card => kanbanMatches(card, board));
+    colEl.draggable = true;
+
+    colEl.innerHTML = `
+      <div class="column-header">
+        <div class="column-title-wrap">
+          <span class="column-title">${escapeHtml(column.name)}</span>
+          <span class="column-count">${visibleCards.length}</span>
+        </div>
+        <div class="column-menu">
+          <button class="icon-btn column-actions" type="button" aria-label="Actions for ${escapeHtml(column.name)}" aria-haspopup="menu" aria-expanded="false" title="Column actions">⋯</button>
+          <div class="column-actions-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-action="add">Add card</button>
+            <button type="button" role="menuitem" data-action="rename">Rename column</button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" role="menuitem" data-action="delete" class="menu-danger">Delete column</button>
+          </div>
+        </div>
+      </div>
+      <div class="column-cards" id="column-${column.id}"></div>
+      <div class="column-footer">
+        <button class="add-card-btn" aria-label="Add card to ${escapeHtml(column.name)}">
+          <span>+ Add card</span>
+        </button>
+      </div>
+    `;
+
+    // Rename column on double-click
+    const titleSpan = colEl.querySelector('.column-title');
+    titleSpan.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      startColumnRename(titleSpan, column.id);
+    });
+
+    // Add card button
+    const addCardBtn = colEl.querySelector('.add-card-btn');
+    addCardBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openQuickCard(board.id, column.id);
+    });
+
+    const actionsButton = colEl.querySelector('.column-actions');
+    const actionsMenu = colEl.querySelector('.column-actions-menu');
+    colEl.querySelector('.column-menu').addEventListener('dragstart', e => e.stopPropagation());
+    actionsButton.addEventListener('click', e => {
+      e.stopPropagation();
+      const opening = actionsMenu.hidden;
+      closeColumnMenus();
+      actionsMenu.hidden = !opening;
+      actionsButton.setAttribute('aria-expanded', String(opening));
+      if (opening) actionsMenu.querySelector('button').focus();
+    });
+    actionsMenu.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const items = [...actionsMenu.querySelectorAll('[role="menuitem"]')];
+      const index = items.indexOf(document.activeElement);
+      items[(index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    });
+    actionsMenu.addEventListener('click', async e => {
+      e.stopPropagation();
+      const action = e.target.closest('[data-action]')?.dataset.action;
+      closeColumnMenus();
+      if (action === 'add') { addCardBtn.click(); return; }
+      if (action === 'rename') { startColumnRename(titleSpan, column.id); return; }
+      if (action !== 'delete') return;
+      const msg = column.cards.length > 0
+        ? `Delete column "${column.name}" and all its ${column.cards.length} card(s)?`
+        : `Delete column "${column.name}"?`;
+      const dialog = window.appDialog || window.parent?.appDialog;
+      const confirmed = dialog
+        ? await dialog.confirm({ title: 'Delete column?', message: msg, confirmLabel: 'Delete', tone: 'danger' })
+        : confirm(msg);
+      if (!confirmed) return;
+      const board = getActiveBoard();
+      board.columns = board.columns.filter(c => c.id !== column.id);
+      saveState();
+      render();
+      showToast('Column deleted', 'success');
+    });
+
+    // Column drag & drop
+    colEl.addEventListener('dragstart', handleColumnDragStart);
+    colEl.addEventListener('dragend', handleColumnDragEnd);
+    colEl.addEventListener('dragover', (e) => {
+      if (columnDragState.draggingColumnId && (!e.dataTransfer || !e.dataTransfer.types || e.dataTransfer.types.indexOf('text/x-card-id') === -1)) {
+        if (typeof handleColumnDragOver === 'function') handleColumnDragOver(e);
+      }
+    });
+    colEl.addEventListener('drop', (e) => {
+      if (columnDragState.draggingColumnId) {
+        if (typeof handleColumnDrop === 'function') handleColumnDrop(e);
+      }
+    });
+    colEl.addEventListener('dragenter', handleColumnDragEnter);
+    colEl.addEventListener('dragleave', handleColumnDragLeave);
+
+    // Render cards
+    const cardsContainer = colEl.querySelector('.column-cards');
+    column.cards.forEach((card, cardIndex) => { if (kanbanMatches(card, board)) cardsContainer.appendChild(createCardElement(board, column, card, cardIndex)); });
+    if (!visibleCards.length) cardsContainer.appendChild(kanbanEmptyColumn(column.cards.length > 0));
+
+    container.appendChild(colEl);
+  });
+
+  // Single "Add column" button at the end
+  const addColEl = document.createElement('div');
+  addColEl.className = 'add-column-card';
+  addColEl.innerHTML = `
+    <button class="add-column-btn" aria-label="Add new column">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Add list</span>
+    </button>
+  `;
+  addColEl.querySelector('.add-column-btn').addEventListener('click', async () => {
+    const dialog = window.appDialog || window.parent?.appDialog;
+    const colName = dialog
+      ? await dialog.prompt({ title: 'Add column', placeholder: 'Enter column name', confirmLabel: 'Add' })
+      : prompt('Enter column name:');
+    if (colName && colName.trim()) {
+      const board = getActiveBoard();
+      board.columns.push({
+        id: crypto.randomUUID(),
+        name: colName.trim(),
+        cards: []
+      });
+      saveState();
+      render();
+      showToast('Column added', 'success');
+    }
+  });
+  container.appendChild(addColEl);
+}
+
+// One card, shared by the single-project and all-projects views.
+function createCardElement(board, column, card, cardIndex, showProject = false) {
+  const cardEl = document.createElement('div');
+  cardEl.className = 'card';
+  cardEl.dataset.cardId = card.id;
+  cardEl.dataset.boardId = board.id;
+  cardEl.dataset.cardIndex = cardIndex;
+  cardEl.draggable = true;
+  cardEl.tabIndex = 0;
+  cardEl.setAttribute('aria-label', `Open card: ${card.title || 'Untitled'}`);
+  cardEl.addEventListener('keydown', event => {
+    if (event.target !== cardEl || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault(); openCardModal({boardId:board.id, columnId:column.id, cardId:card.id});
+  });
+
+  const priority = ['low', 'medium', 'high'].includes(card.priority) ? card.priority : 'medium';
+  const priorityClass = `priority-${priority}`;
+
+  // Labels HTML
+  const labelsHtml = (card.labelIds || []).map(id => board.labelDefs.find(label => label.id === id)).filter(Boolean)
+    .map(label => `<span class="label-tag" style="background:${safeLabelColor(label.color)};color:${labelTextColor(label.color)}">${escapeHtml(label.name)}</span>`).join('');
+  const checklist = card.checklist || [];
+  const completed = checklist.filter(item => item.done).length;
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(card.dueDate || '') ? card.dueDate : '';
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const dueClass = dueDate && column.name.toLowerCase() !== 'done' ? (dueDate < today ? 'overdue' : dueDate === today ? 'due-today' : '') : '';
+
+  // Card content with inline edit support
+  cardEl.innerHTML = `
+    <div class="card-header">
+      <span class="priority-dot ${priorityClass}" role="img" aria-label="${priority} priority" title="${priority} priority"></span>
+      <h3 class="card-title" contenteditable="false">${escapeHtml(card.title)}</h3>
+      <details class="card-menu"><summary aria-label="Card actions" title="Card actions">⋯</summary><div class="card-actions-menu" popover="manual"><button type="button" data-action="edit">Edit card</button><button type="button" data-action="move">Move to another project</button><button type="button" data-action="goal">Move to goal</button><button type="button" data-action="delete" class="menu-danger">Delete card</button></div></details>
+    </div>
+    ${showProject ? `<span class="card-project" title="Project">${escapeHtml(board.name)}</span>` : ''}
+    ${card.description ? `<p class="card-desc">${escapeHtml(card.description)}</p>` : ''}
+    ${labelsHtml ? `<div class="card-meta"><div class="card-labels">${labelsHtml}</div></div>` : ''}
+    ${(dueDate || checklist.length) ? `<div class="card-details-meta">${dueDate ? `<span class="due-badge ${dueClass}" title="Due ${escapeHtml(dueDate)}">◷ ${escapeHtml(formatCardDueDate(dueDate))}</span>` : ''}${checklist.length ? `<span class="checklist-badge" title="Checklist progress">☑ ${completed}/${checklist.length}</span>` : ''}</div>` : ''}
+  `;
+
+  // Remove card
+  cardEl.querySelector('.card-menu').addEventListener('click', (e) => e.stopPropagation());
+  cardEl.querySelector('.card-menu').addEventListener('dragstart', (e) => { e.preventDefault(); e.stopPropagation(); });
+  cardEl.querySelector('[data-action="edit"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openCardModal({ boardId: board.id, columnId: column.id, cardId: card.id });
+  });
+  cardEl.querySelector('[data-action="move"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openMoveCard({boardId: board.id, columnId: column.id, cardId: card.id, fromEditor: false});
+  });
+  cardEl.querySelector('[data-action="goal"]').addEventListener('click', () => {
+    cardEl.querySelector('.card-menu').open = false;
+    openGoalCard({boardId: board.id, columnId: column.id, cardId: card.id, fromEditor: false});
+  });
+  cardEl.querySelector('[data-action="delete"]').addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const dialog = window.appDialog || window.parent?.appDialog;
+    const confirmed = dialog
+      ? await dialog.confirm({ title: 'Delete card?', message: 'Delete this card?', confirmLabel: 'Delete', tone: 'danger' })
+      : confirm('Delete this card?');
+    if (!confirmed) return;
+    column.cards.splice(cardIndex, 1);
+    saveState();
+    render();
+    showToast('Card deleted', 'success');
+  });
+
+  // Open details from any part of the card, as on a Trello board.
+  cardEl.addEventListener('click', (e) => {
+    if (e.target.closest('.card-menu')) return;
+    if (e.target.closest('.inline-edit-input')) return;
+    openCardModal({
+      boardId: board.id,
+      columnId: column.id,
+      cardId: card.id
+    });
+  });
+
+  // Drag & drop
+  cardEl.addEventListener('dragstart', handleDragStart);
+  cardEl.addEventListener('dragend', handleDragEnd);
+  if (typeof setupCardTouch === 'function') {
+    setupCardTouch(cardEl);
+  }
+
+  return cardEl;
+}

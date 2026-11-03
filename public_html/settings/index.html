@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ReLife Settings — developer preferences, API credentials, accounts, and telemetry.">
+  <title>Settings · ReLife Console</title>
+  <script src="/assets/storage.js?v=weather-1"></script>
+  <script src="/assets/currency.js?v=currency-4"></script>
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../assets/base.css">
+  <link rel="stylesheet" href="style.css?v=sheet-1">
+  <script src="app.js?v=sheet-1" defer></script>
+</head>
+<body>
+  <main class="settings-shell">
+    <header class="page-header">
+      <div>
+        <h1>Settings</h1>
+        <p class="lead">Your preferences, your account, your space.</p>
+      </div>
+      <div class="account-pill">
+        <span class="avatar sk" id="accountAvatar" aria-hidden="true"></span>
+        <div>
+          <strong id="accountName"><span class="sk sk-inline sk-name"></span></strong>
+          <span id="accountRole">Private workspace</span>
+        </div>
+      </div>
+    </header>
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="Settings sections">
+        <a href="#preferences" aria-current="page">Preferences</a>
+        <a href="#assistant">Assistant</a>
+        <a href="#account">My account</a>
+        <a href="#people" id="peopleNav">Accounts</a>
+      </nav>
+      <div class="settings-content">
+
+        <section class="panel" id="preferences" data-panel aria-labelledby="preferencesTitle">
+          <header class="panel-head">
+            <div>
+              <h2 id="preferencesTitle">Preferences</h2>
+              <p>A familiar space, wherever you sign in.</p>
+            </div>
+          </header>
+          <div class="group">
+            <div class="group-copy">
+              <h3>Appearance</h3>
+              <p>Choose the look that feels right.</p>
+            </div>
+            <div class="group-body">
+              <div class="theme-options" role="group" aria-label="Appearance">
+                <button type="button" data-theme-choice="dark" aria-pressed="false" disabled>Dark</button>
+                <button type="button" data-theme-choice="light" aria-pressed="false" disabled>Light</button>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-copy">
+              <h3>Display currency</h3>
+              <p>Labels change across ReLife. Amounts are not converted.</p>
+            </div>
+            <div class="group-body">
+              <label class="sr-only" for="currency">Display currency</label>
+              <select id="currency" disabled></select>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-copy">
+              <h3>Calendar</h3>
+              <p>Used for the Habit grid’s months and day labels. Saved dates do not change.</p>
+            </div>
+            <div class="group-body">
+              <label class="sr-only" for="calendar">Calendar</label>
+              <select id="calendar" disabled>
+                <option value="gregorian">Gregorian</option>
+                <option value="jalali">Jalali (Persian)</option>
+              </select>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-copy">
+              <h3>Due-date notifications</h3>
+              <p id="dueNotifyHint">Get a browser notification when a Kanban card, goal deadline or payment is due. Applies to this device while ReLife is open.</p>
+            </div>
+            <div class="group-body">
+              <button type="button" class="secondary" id="dueNotifyToggle" disabled>Turn on</button>
+            </div>
+          </div>
+          <form id="weatherForm" class="group" aria-labelledby="weatherSettingsTitle">
+            <div class="group-copy">
+              <h3 id="weatherSettingsTitle">Local weather</h3>
+              <p>Choose the city shown on your dashboard. Saved to your account across devices.</p>
+            </div>
+            <div class="group-body">
+              <p class="weather-saved-location" id="weatherSavedLocation">Loading weather location…</p>
+              <div class="field">
+                <label for="weatherCity">Find a city</label>
+                <div class="weather-search-row"><input id="weatherCity" type="search" minlength="2" maxlength="120" placeholder="e.g. Jakarta, Bandung, Tokyo" required autocomplete="off" aria-describedby="weatherSearchHint"><button class="secondary" id="weatherSearch" type="submit" disabled>Search</button></div>
+                <p class="hint" id="weatherSearchHint">Select a result to use its local forecast and timezone.</p>
+              </div>
+              <div id="weatherResults" class="weather-results" aria-label="Matching cities"></div>
+              <p class="status" id="weatherMessage" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="panel-foot">
+            <p class="status" id="preferenceMessage" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel" id="assistant" data-panel hidden aria-labelledby="assistantTitle">
+          <header class="panel-head">
+            <div>
+              <h2 id="assistantTitle">Assistant</h2>
+              <p>The chat that can read and change your workspace, and reach Notion.</p>
+            </div>
+          </header>
+          <nav class="tabs" aria-label="Assistant settings">
+            <a href="#assistant-model" aria-current="page">Model</a>
+            <a href="#assistant-behaviour">Behaviour</a>
+            <a href="#assistant-connections">Connections</a>
+            <a href="#assistant-tools">Tools</a>
+          </nav>
+          <form id="assistantForm" autocomplete="off" novalidate>
+
+            <div class="pane" id="assistant-model" data-pane>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Model</h3>
+                  <p class="hint" id="gatewayHint">Fills in 9router on this computer (<code>http://127.0.0.1:20128/v1</code>) with the model <code>main2</code>, then checks the connection. For a 9router on another machine use an <code>https://</code> address and its API key; plain <code>http://</code> is only accepted for this computer.</p>
+                </div>
+                <div class="group-body">
+                  <button type="button" class="secondary" id="use9router">Use local 9router</button>
+                  <div class="stack">
+                    <div class="field">
+                      <label for="assistantProvider">Provider</label>
+                      <select id="assistantProvider">
+                        <option value="">Not configured</option>
+                      </select>
+                    </div>
+                    <div class="field" id="assistantBaseWrap" hidden>
+                      <label for="assistantBaseUrl">API address</label>
+                      <input id="assistantBaseUrl" maxlength="255" spellcheck="false" placeholder="http://127.0.0.1:20128/v1">
+                    </div>
+                  </div>
+                  <div class="stack" id="assistantModelFields" hidden>
+                    <div class="field">
+                      <label for="assistantKey">API key <span class="optional" id="assistantKeyNote"></span></label>
+                      <input id="assistantKey" type="password" maxlength="500" autocomplete="off">
+                    </div>
+                    <div class="model-row">
+                      <div class="field">
+                        <label for="assistantModel">Model</label>
+                        <input id="assistantModel" list="assistantModels" maxlength="200" spellcheck="false" placeholder="Load the list, or type a model ID">
+                        <datalist id="assistantModels"></datalist>
+                      </div>
+                      <button type="button" class="secondary" id="assistantLoadModels">Test and load models</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" id="assistant-behaviour" data-pane hidden>
+              <div class="group">
+                <div class="group-copy">
+                  <label for="assistantAddress">What should the assistant call you?</label>
+                </div>
+                <div class="group-body">
+                  <input id="assistantAddress" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Sir Re">
+                  <p class="hint">Jev and the language model both use it, for example “Siap, Sir Re.” Leave it empty and they will not call you anything.</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Approvals</h3>
+                </div>
+                <div class="group-body">
+                  <select id="approvalMode" aria-label="Approvals">
+                    <option value="smart">Routine only</option>
+                    <option value="all">Everything</option>
+                    <option value="off">Never</option>
+                  </select>
+                  <p class="hint"><b>Routine only</b> lets quick capture through (a ledger entry, a note, a task, a habit) and still asks before deleting anything, running a workflow (they can send WhatsApp messages) or writing free-form to Notion. <b>Everything</b> holds every write. <b>Never</b> lets the assistant act on its own. A WhatsApp message to anyone but you is asked about in every mode.</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <label for="assistantPrompt">Extra instructions <span class="optional">optional</span></label>
+                </div>
+                <div class="group-body">
+                  <textarea id="assistantPrompt" rows="3" maxlength="8000" placeholder="Anything the assistant should always know or do."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" id="assistant-connections" data-pane hidden>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Notion</h3>
+                </div>
+                <div class="group-body">
+                  <div class="field">
+                    <label for="notionToken">Integration token <span class="optional" id="notionTokenNote"></span></label>
+                    <input id="notionToken" type="password" maxlength="500" autocomplete="off">
+                  </div>
+                  <div class="field">
+                    <label for="notionVersion">API version</label>
+                    <input id="notionVersion" maxlength="32" spellcheck="false" value="2025-09-03">
+                  </div>
+                  <p class="hint">Share each page or database with your integration in Notion, otherwise it will not be visible here.</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Typesafe AI</h3>
+                  <span class="optional">optional</span>
+                </div>
+                <div class="group-body">
+                  <div class="field">
+                    <label for="typesafeKey">API key <span class="optional" id="typesafeKeyNote"></span></label>
+                    <input id="typesafeKey" type="password" maxlength="500" autocomplete="off" placeholder="From console.typesafe.ai">
+                  </div>
+                  <p class="hint">A fast first read of every message. When it is confident a message is a plain ledger entry (for example “20 beli kopken jago”), it is logged straight away without calling the model above. Anything else goes to the model with Typesafe’s reading as a hint. Leave blank to send everything to the model.</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>WhatsApp (WAHA)</h3>
+                  <span class="optional">optional</span>
+                </div>
+                <div class="group-body">
+                  <div class="field">
+                    <label for="wahaUrl">WAHA address</label>
+                    <input id="wahaUrl" maxlength="255" spellcheck="false" placeholder="https://waha.example.com">
+                  </div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="wahaSession">Session</label>
+                      <input id="wahaSession" maxlength="64" spellcheck="false" placeholder="default">
+                    </div>
+                    <div class="field">
+                      <label for="wahaOwner">Your own number</label>
+                      <input id="wahaOwner" maxlength="64" spellcheck="false" placeholder="081234567890">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="wahaKey">API key <span class="optional" id="wahaKeyNote"></span></label>
+                    <input id="wahaKey" type="password" maxlength="500" autocomplete="off">
+                  </div>
+                  <p class="hint">Lets the assistant send WhatsApp messages through your own WAHA gateway, for example a debt reminder. A message to any number other than your own always waits for your approval, even when Approvals is set to Never, and the approval card shows the number and the exact message. Use https:// (http:// only for a gateway on this machine).</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Package tracking (Binderbyte)</h3>
+                  <span class="optional">optional</span>
+                </div>
+                <div class="group-body">
+                  <div class="field">
+                    <label for="binderbyteKey">API key <span class="optional" id="binderbyteKeyNote"></span></label>
+                    <input id="binderbyteKey" type="password" maxlength="500" autocomplete="off" placeholder="From binderbyte.com">
+                  </div>
+                  <p class="hint">Lets the assistant ask the courier where a package is. Without it you can still keep a list of waybill numbers.</p>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-copy">
+                  <h3>Film search (TMDB)</h3>
+                  <span class="optional">optional</span>
+                </div>
+                <div class="group-body">
+                  <div class="field">
+                    <label for="tmdbKey">API key <span class="optional" id="tmdbKeyNote"></span></label>
+                    <input id="tmdbKey" type="password" maxlength="500" autocomplete="off" placeholder="TMDB API Key">
+                  </div>
+                  <p class="hint">Use the API Key from your TMDB account (not the API Read Access Token). Saved securely for your account.</p>
+                  <div class="inline-actions">
+                    <button type="button" class="secondary" id="tmdbSave">Save TMDB key</button>
+                    <p class="status" id="tmdbMessage" role="status"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" id="assistant-tools" data-pane hidden>
+              <p class="pane-note" id="toolHint">Every tool is available. Uncheck the ones the assistant must not use.</p>
+              <div class="tool-groups" id="toolGroups">
+                <div class="tool-skeleton" aria-hidden="true">
+                  <span class="sk sk-line sk-w-s"></span>
+                  <span class="sk sk-line sk-w-l"></span>
+                  <span class="sk sk-line sk-w-m"></span>
+                  <span class="sk sk-line sk-w-l"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="savebar">
+              <p class="status" id="assistantMessage" role="status" aria-live="polite"></p>
+              <button class="primary" id="assistantSave" type="submit" disabled>Save assistant</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" id="account" data-panel hidden aria-labelledby="accountTitle">
+          <header class="panel-head">
+            <div>
+              <h2 id="accountTitle">My account</h2>
+              <p>Keep your sign-in details up to date.</p>
+            </div>
+          </header>
+          <form id="credentialsForm">
+            <div class="group">
+              <div class="group-copy">
+                <label for="username">Username</label>
+              </div>
+              <div class="group-body">
+                <input id="username" autocomplete="username" maxlength="190" required>
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-copy">
+                <h3>Password</h3>
+                <p>Leave blank to keep your current password. New passwords need between 12 and 72 bytes.</p>
+              </div>
+              <div class="group-body">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="newPassword">New password <span class="optional">optional</span></label>
+                    <input id="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72">
+                  </div>
+                  <div class="field">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input id="confirmPassword" type="password" autocomplete="new-password" maxlength="72">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="group">
+              <div class="group-copy">
+                <label for="currentPassword">Current password</label>
+                <p>Confirm it is you before changing your sign-in details.</p>
+              </div>
+              <div class="group-body">
+                <input id="currentPassword" type="password" autocomplete="current-password" required>
+              </div>
+            </div>
+            <div class="savebar savebar-inline">
+              <p class="status" id="message" role="status" aria-live="polite"></p>
+              <button class="primary" id="save" type="submit" disabled>Save changes</button>
+            </div>
+          </form>
+          <div class="group">
+            <div class="group-copy">
+              <h3>Current session</h3>
+              <p>Sign out on this browser.</p>
+            </div>
+            <div class="group-body">
+              <button class="secondary" id="signOut" type="button" disabled>Sign out</button>
+              <p class="status" id="signOutMessage" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="people" data-panel hidden aria-labelledby="peopleTitle">
+          <header class="panel-head">
+            <div>
+              <div class="title-row">
+                <h2 id="peopleTitle">Accounts</h2>
+                <span class="count" id="accountCount"></span>
+              </div>
+              <p>Every account is an administrator with its own private workspace.</p>
+            </div>
+            <button class="secondary" id="addUser" type="button" disabled>+ Add account</button>
+          </header>
+          <div id="usersList" class="users-list" aria-live="polite">
+            <p class="hint">Loading accounts…</p>
+          </div>
+          <div class="panel-foot">
+            <p class="status" id="usersMessage" role="status"></p>
+            <button class="secondary" id="retryUsers" type="button" hidden>Retry</button>
+          </div>
+          <div class="note-row">
+            <p class="privacy-note">You never see anyone else’s records here. Administrators can reset another account’s password, which would let them sign in as that person, so only make people administrators if you trust them. Deactivating an account keeps its data.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <dialog id="userDialog" aria-labelledby="userDialogTitle">
+    <form id="userForm">
+      <header class="dialog-heading">
+        <div>
+          <h2 id="userDialogTitle">Add account</h2>
+        </div>
+        <button class="close-button" id="closeUserDialog" type="button" aria-label="Close account editor">×</button>
+      </header>
+      <p class="hint" id="userDialogHint">A new account starts with an empty private workspace.</p>
+      <div class="stack">
+        <div class="field">
+          <label for="userUsername">Username</label>
+          <input id="userUsername" autocomplete="off" maxlength="190" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="userPassword">Password</label>
+            <input id="userPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72">
+          </div>
+          <div class="field">
+            <label for="userConfirmPassword">Confirm password</label>
+            <input id="userConfirmPassword" type="password" autocomplete="new-password" maxlength="72">
+          </div>
+        </div>
+        <p class="hint">Every account is an administrator with its own private workspace.</p>
+        <label class="checkbox-label" id="activeUserLabel" hidden>
+          <input id="userActive" type="checkbox"> Account active
+        </label>
+        <div class="field confirmation">
+          <label for="adminPassword">Your current password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" required>
+          <p class="hint">Required to confirm account changes.</p>
+        </div>
+      </div>
+      <p id="userFormMessage" class="status" role="status" aria-live="polite"></p>
+      <footer class="dialog-footer">
+        <button class="secondary" id="cancelUserDialog" type="button">Cancel</button>
+        <button class="primary" id="saveUser" type="submit">Create account</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

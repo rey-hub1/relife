@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ReLife Assistant — talk to your workspace, your automations and Notion.">
+  <title>Assistant · ReLife Console</title>
+  <script>
+    try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="../../tokens.css">
+  <link rel="stylesheet" href="../assets/prompt-bar.css?v=pb-3">
+  <link rel="stylesheet" href="static/style.css?v=assistant-17">
+</head>
+<body>
+  <main class="assistant" data-history="closed">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>Assistant</h1>
+        <ul class="chips" aria-label="Connection">
+          <li class="chip" id="connection" data-state="checking">Checking connection</li>
+          <li class="chip chip-id" id="modelChip" hidden></li>
+          <li class="chip" id="notionChip" hidden>Notion connected</li>
+        </ul>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" id="toggleThreads" aria-expanded="false" aria-controls="threads">History</button>
+        <button type="button" class="btn" id="newThread">New chat</button>
+      </div>
+
+      <aside class="threads" id="threads" aria-label="Conversations" hidden>
+        <p class="threads-head">Conversations</p>
+        <ul id="threadList" class="thread-list"></ul>
+        <p class="threads-empty" id="threadsEmpty">No conversations yet.</p>
+      </aside>
+    </header>
+
+    <section class="chat" aria-label="Conversation">
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="chat-intro" id="chatIntro">
+          <h2>Tell me what to do</h2>
+          <p>This is your Main conversation. Press <kbd>⌘K</kbd> anywhere to type to me. Click a line to send it.</p>
+          <ul class="commands">
+            <li><button type="button" data-suggest="20 beli kopken jago"><span class="cmd-text">20 beli kopken jago</span><span class="cmd-what">Log a spending entry</span></button></li>
+            <li><button type="button" data-suggest="saldo semua wallet"><span class="cmd-text">saldo semua wallet</span><span class="cmd-what">Read every wallet balance</span></button></li>
+            <li><button type="button" data-suggest="hari ini keluar berapa"><span class="cmd-text">hari ini keluar berapa</span><span class="cmd-what">Total spent today</span></button></li>
+            <li><button type="button" data-suggest="mulai pomodoro"><span class="cmd-text">mulai pomodoro</span><span class="cmd-what">Open Focus and start the timer</span></button></li>
+            <li><button type="button" data-suggest="apa yang perlu dikerjain"><span class="cmd-text">apa yang perlu dikerjain</span><span class="cmd-what">Plan the day from your tasks</span></button></li>
+            <li><button type="button" data-suggest="ringkas dari Notion"><span class="cmd-text">ringkas dari Notion</span><span class="cmd-what">Recap recent spending from Notion</span></button></li>
+            <li><button type="button" data-suggest="cari note tentang skripsi"><span class="cmd-text">cari note tentang skripsi</span><span class="cmd-what">Search your notes</span></button></li>
+            <li><button type="button" data-suggest="siapa aja yang belum bayar gue"><span class="cmd-text">siapa aja yang belum bayar</span><span class="cmd-what">List open debts</span></button></li>
+            <li><button type="button" data-suggest="ingetin bayar wifi besok jam 15.30"><span class="cmd-text">ingetin bayar wifi besok</span><span class="cmd-what">Add a task with a due date</span></button></li>
+            <li><button type="button" data-suggest="meeting tim jam 10 sampai 11 besok"><span class="cmd-text">meeting jam 10 sampai 11 besok</span><span class="cmd-what">Add a schedule</span></button></li>
+            <li><button type="button" data-suggest="ada apa aja hari ini"><span class="cmd-text">ada apa aja hari ini</span><span class="cmd-what">Tasks and habits for today</span></button></li>
+            <li><button type="button" data-suggest="benerin saldo cash 275"><span class="cmd-text">benerin saldo cash 275</span><span class="cmd-what">Correct a wallet balance</span></button></li>
+            <li><button type="button" data-suggest="transfer jago ke dana 100rb admin 2500"><span class="cmd-text">transfer jago ke dana 100rb</span><span class="cmd-what">Move money between wallets</span></button></li>
+            <li><button type="button" data-suggest="andi utang gw 50rb jago"><span class="cmd-text">andi utang gw 50rb jago</span><span class="cmd-what">Record a debt</span></button></li>
+            <li><button type="button" data-suggest="netflix 54rb dana tiap tanggal 5"><span class="cmd-text">netflix 54rb dana tiap tanggal 5</span><span class="cmd-what">Add a monthly bill</span></button></li>
+            <li><button type="button" data-suggest="buka halaman notes"><span class="cmd-text">buka halaman notes</span><span class="cmd-what">Go to a page</span></button></li>
+          </ul>
+          <h3>Who answers</h3>
+          <p class="more"><a href="/dev" target="_blank" rel="noopener">See every command Jev handles alone</a></p>
+          <dl class="legend">
+            <div><dt><span class="source" data-source="jev">Jev</span></dt><dd>Logs entries, answers balance, spending, task, habit, debt, bill, schedule and package questions, adds tasks, notes, goals and schedules, corrects balances, moves money between wallets, records debts and bills, tracks packages, ticks habits, opens pages and starts the timer. No model is used.</dd></div>
+            <div><dt><span class="source" data-source="shortcut">Instant</span></dt><dd>Fixed rules: saldo, parkir, pomodoro.</dd></div>
+            <div><dt><span class="source" data-source="jev+llm">Jev, then LLM</span></dt><dd>Jev reads the message and points the model at the right tool.</dd></div>
+            <div><dt><span class="source" data-source="llm">LLM</span></dt><dd>Everything else is answered by the model.</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="chat-loader" id="chatLoader" hidden>Thinking</div>
+      <div class="composer" id="composer"></div>
+      <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <template id="messageTemplate">
+    <article class="msg">
+      <div class="msg-role"></div>
+      <div class="msg-body"></div>
+    </article>
+  </template>
+
+  <template id="pendingTemplate">
+    <div class="pending">
+      <div class="pending-head">
+        <span class="pending-tool"></span>
+        <span class="pending-label">needs your approval</span>
+      </div>
+      <pre class="pending-args"></pre>
+      <div class="pending-actions">
+        <button type="button" class="approve">Approve</button>
+        <button type="button" class="btn deny">Cancel</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="../../assets/html-escape.js?v=issue19-1"></script>
+  <script src="app.js?v=assistant-17" type="module"></script>
+</body>
+</html>

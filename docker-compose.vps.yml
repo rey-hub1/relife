@@ -1,0 +1,68 @@
+# Edi Life OS on PostgreSQL, sized for a small server that runs other things too.
+#   cp .env.vps.example .env   (fill in the secrets)
+#   docker compose -f docker-compose.vps.yml up -d --build
+# The app only listens on 127.0.0.1:${LIFEOS_PORT:-8081}. Reach it through an SSH tunnel, or put an
+# HTTPS reverse proxy in front of it and set LIFEOS_TRUST_PROXY=true.
+# Update:  git pull (or sync the files) && docker compose -f docker-compose.vps.yml up -d --build
+name: lifeos
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.vps
+    image: lifeos-pg
+    container_name: lifeos-app
+    restart: unless-stopped
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:${LIFEOS_PORT:-8081}:80"
+    environment:
+      LIFEOS_DB_HOST: db
+      LIFEOS_DB_PORT: "5432"
+      LIFEOS_DB_NAME: lifeos
+      LIFEOS_DB_USER: lifeos
+      LIFEOS_DB_PASSWORD: ${LIFEOS_DB_PASSWORD:?}
+      LIFEOS_USERNAME: ${LIFEOS_USERNAME:-}
+      LIFEOS_PASSWORD: ${LIFEOS_PASSWORD:-}
+      LIFEOS_API_TOKEN: ${LIFEOS_API_TOKEN:-}
+      LIFEOS_SECRET_KEY: ${LIFEOS_SECRET_KEY:-}
+      LIFEOS_TRUST_PROXY: ${LIFEOS_TRUST_PROXY:-false}
+      LIFEOS_TIMEZONE: ${LIFEOS_TIMEZONE:-Asia/Jakarta}
+      LIFEOS_WEATHER_LATITUDE: ${LIFEOS_WEATHER_LATITUDE:-26.9492}
+      LIFEOS_WEATHER_LONGITUDE: ${LIFEOS_WEATHER_LONGITUDE:-56.2691}
+      LIFEOS_WEATHER_LOCATION: ${LIFEOS_WEATHER_LOCATION:-Qeshm}
+      TZ: ${LIFEOS_TIMEZONE:-Asia/Jakarta}
+    volumes:
+      - attachments:/data/attachments
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://localhost/login.php') === false ? 1 : 0);\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  db:
+    image: postgres:17-alpine
+    container_name: lifeos-db
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=4MB", "-c", "maintenance_work_mem=32MB", "-c", "effective_cache_size=160MB"]
+    environment:
+      POSTGRES_DB: lifeos
+      POSTGRES_USER: lifeos
+      POSTGRES_PASSWORD: ${LIFEOS_DB_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifeos -d lifeos"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  attachments:
+  pgdata:

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/assets/storage.js?v=calendar-1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Notion pages, edited in place. Changes save to Notion as you type.">
+  <title>Notepad · ReLife Console</title>
+  <script>
+    try { document.documentElement.dataset.theme = appStorage.getItem('edi_os_theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+  </script>
+  <link rel="stylesheet" href="../../tokens.css">
+  <link rel="stylesheet" href="static/style.css?v=notes-utama-1">
+  <script src="/assets/html-escape.js?v=issue19-1"></script>
+</head>
+<body>
+  <div class="app" id="app" data-sidebar="open">
+    <aside class="sidebar" aria-label="Notion pages">
+      <button type="button" class="main-link" id="mainLink" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 17l-5.3 2.6 1-5.8-4.2-4.1 5.9-.9z"/></svg>
+        <span class="main-link-label">Notes utama</span>
+        <span class="main-link-count" id="mainCount"></span>
+      </button>
+      <div class="sidebar-head">
+        <span class="sidebar-title">Pages</span>
+        <button type="button" class="icon-button" id="refreshButton" title="Reload pages from Notion" aria-label="Reload pages from Notion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
+        </button>
+      </div>
+      <button type="button" class="new-page" id="newPageButton">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New page</span>
+      </button>
+      <p class="list-status" id="listStatus" role="status" aria-live="polite">Loading…</p>
+      <ul class="page-list" id="pageList" aria-label="Pages">
+        <li class="page-item skeleton" aria-hidden="true" style="pointer-events: none; padding: 8px 12px; display: flex; align-items: center; gap: 8px;"><span class="sk sk-round" style="width: 14px; height: 14px; flex: none;"></span><span class="sk" style="width: 75%; height: 13px;"></span></li>
+        <li class="page-item skeleton" aria-hidden="true" style="pointer-events: none; padding: 8px 12px; display: flex; align-items: center; gap: 8px;"><span class="sk sk-round" style="width: 14px; height: 14px; flex: none;"></span><span class="sk" style="width: 60%; height: 13px;"></span></li>
+        <li class="page-item skeleton" aria-hidden="true" style="pointer-events: none; padding: 8px 12px; display: flex; align-items: center; gap: 8px;"><span class="sk sk-round" style="width: 14px; height: 14px; flex: none;"></span><span class="sk" style="width: 85%; height: 13px;"></span></li>
+        <li class="page-item skeleton" aria-hidden="true" style="pointer-events: none; padding: 8px 12px; display: flex; align-items: center; gap: 8px;"><span class="sk sk-round" style="width: 14px; height: 14px; flex: none;"></span><span class="sk" style="width: 50%; height: 13px;"></span></li>
+      </ul>
+    </aside>
+
+    <div class="editor-column">
+      <header class="topbar">
+        <button type="button" class="icon-button" id="sidebarToggle" title="Show or hide pages" aria-label="Show or hide pages" aria-controls="app">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+        <span class="save-status" id="saveStatus" role="status" aria-live="polite" data-state="saved">Saved</span>
+        <div class="topbar-actions">
+          <button type="button" class="icon-button" id="exportButton" title="Download this page as Markdown" aria-label="Download this page as Markdown">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+          </button>
+          <button type="button" class="icon-button danger" id="deleteButton" title="Move this page to the Notion trash" aria-label="Move this page to the Notion trash">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-scroll">
+        <section class="editor-skeleton" id="editorSkeleton" aria-hidden="true" style="padding: 32px 48px; max-width: 780px;">
+          <span class="sk" style="width: 240px; height: 28px; margin-bottom: 24px;"></span>
+          <div style="display: flex; gap: 8px; margin-bottom: 28px;">
+            <span class="sk" style="width: 28px; height: 24px; border-radius: 4px;"></span>
+            <span class="sk" style="width: 28px; height: 24px; border-radius: 4px;"></span>
+            <span class="sk" style="width: 28px; height: 24px; border-radius: 4px;"></span>
+            <span class="sk" style="width: 28px; height: 24px; border-radius: 4px;"></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <span class="sk" style="width: 90%; height: 14px;"></span>
+            <span class="sk" style="width: 95%; height: 14px;"></span>
+            <span class="sk" style="width: 78%; height: 14px;"></span>
+            <span class="sk" style="width: 85%; height: 14px;"></span>
+            <span class="sk" style="width: 60%; height: 14px;"></span>
+          </div>
+        </section>
+        <section class="main-view" id="mainView" aria-labelledby="mainHeading" hidden>
+          <h1 class="main-heading" id="mainHeading">Notes utama</h1>
+          <p class="main-hint">This list is filled from the Assistant. Try: “add Project plan to Notes utama”. Star a note to keep it at the top.</p>
+          <p class="main-status" id="mainStatus" role="status" aria-live="polite"></p>
+          <div class="main-group" id="mainSpecialGroup" hidden>
+            <h2 class="main-group-title">Special</h2>
+            <ul class="main-list" id="mainSpecial"></ul>
+          </div>
+          <div class="main-group" id="mainOtherGroup" hidden>
+            <h2 class="main-group-title">Others</h2>
+            <ul class="main-list" id="mainOther"></ul>
+          </div>
+          <p class="main-empty" id="mainEmpty" hidden>Nothing here yet. Ask the Assistant, for example: “add Project plan to Notes utama”.</p>
+        </section>
+
+        <section class="empty-view" id="emptyView" hidden>
+          <p class="empty-text" id="emptyText">No page open.</p>
+          <button type="button" class="primary-button" id="emptyNewPage">New page</button>
+        </section>
+
+        <article class="page" id="pageView" hidden>
+          <input id="titleInput" class="page-title" dir="auto" maxlength="200" placeholder="Untitled" aria-label="Page title" autocomplete="off">
+          <div class="format-bar" id="formatBar" role="toolbar" aria-label="Formatting">
+            <button type="button" class="format-button" data-md="bold" title="Bold (Ctrl+B)" aria-label="Bold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg></button>
+            <button type="button" class="format-button" data-md="italic" title="Italic (Ctrl+I)" aria-label="Italic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button>
+            <button type="button" class="format-button" data-md="strike" title="Strikethrough" aria-label="Strikethrough"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5H9.5a3 3 0 0 0-1.4 5.6M14 13a3.5 3.5 0 0 1-1 6H6M4 12h16"/></svg></button>
+            <button type="button" class="format-button" data-md="code" title="Inline code" aria-label="Inline code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="format-button" data-md="link" title="Link (Ctrl+K)" aria-label="Link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
+            <span class="format-separator" aria-hidden="true"></span>
+            <button type="button" class="format-button" data-md="heading" title="Heading" aria-label="Heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M18 4v16M6 12h12"/></svg></button>
+            <button type="button" class="format-button" data-md="quote" title="Quote" aria-label="Quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h5v5c0 3-1.5 5-4 5M14 7h5v5c0 3-1.5 5-4 5"/></svg></button>
+            <button type="button" class="format-button" data-md="ul" title="Bulleted list" aria-label="Bulleted list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></svg></button>
+            <button type="button" class="format-button" data-md="ol" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M3.5 14.5c.4-.6 1-.9 1.6-.9.8 0 1.4.5 1.4 1.2 0 1.2-3 2.3-3 3.7h3"/></svg></button>
+            <button type="button" class="format-button" data-md="task" title="To-do" aria-label="To-do"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="6" height="6" rx="1.2"/><path d="m4.8 16.5 1.6 1.6 3-3.2M13 7.5h7.5M13 16.5h7.5"/></svg></button>
+            <button type="button" class="format-button" data-md="divider" title="Divider" aria-label="Divider"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/></svg></button>
+            <span class="format-spacer"></span>
+            <button type="button" class="format-button text" id="previewButton" aria-pressed="false" title="Preview as rendered Markdown">Preview</button>
+          </div>
+          <textarea id="editor" class="page-body" dir="auto" spellcheck="true" aria-label="Page text" placeholder="Start writing. Markdown works: # heading, **bold**, - list, - [ ] to-do"></textarea>
+          <div class="markdown-preview" id="preview" dir="auto" hidden></div>
+          <p class="hidden-note" id="hiddenNote" hidden></p>
+        </article>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/voice-input.js" defer></script>
+  <script src="/assets/app-dialog.js?v=dialog-1" defer></script>
+  <script src="static/app.js?v=notes-utama-1" defer></script>
+</body>
+</html>

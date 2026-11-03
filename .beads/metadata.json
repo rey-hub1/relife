@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "lifeos",
+  "project_id": "1b15fd8e-e98f-4889-beb6-13063be1719e"
+}

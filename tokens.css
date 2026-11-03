@@ -1,0 +1,275 @@
+/* Hallmark · genre: modern-minimal · theme: Console · posture: restrained */
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.84rem;
+  --text-md: 0.95rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+  --text-3xl: 2.05rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 380ms;
+
+  --container: 1440px;
+  --gutter: 48px;
+  --gap-columns: 24px;
+  --section-gap-s: 80px;
+  --section-gap: 120px;
+  --section-gap-l: 160px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* Anthropic / Claude Console Theme - Dark Mode (Default) */
+  --color-paper: #141413;
+  --color-paper-2: #1b1a18;
+  --color-paper-3: #10100f;
+  --color-ink: #faf9f5;
+  --color-ink-2: #e8e6dc;
+  --color-muted: #b0aea5;
+  --color-subtle: #79776f;
+  --color-rule: #2a2926;
+  --color-rule-2: #3d3b37;
+
+  /* Signatures */
+  --color-accent: #d97757;
+  --color-accent-ink: #141413;
+  --color-accent-soft: rgba(217, 119, 87, 0.14);
+  --color-focus: #d97757;
+
+  /* Instrumentation */
+  --color-cool: #6a9bcc;
+  --color-cool-soft: rgba(106, 155, 204, 0.14);
+  --color-ok: #788c5d;
+  --color-ok-soft: rgba(120, 140, 93, 0.14);
+  --color-bad: #e05d44;
+  --color-bad-soft: rgba(224, 93, 68, 0.14);
+  --color-warn: #e3b341;
+  --color-warn-soft: rgba(227, 179, 65, 0.14);
+
+  /* Heatmap telemetry */
+  --color-heat-0: #10100f;
+  --color-heat-1: #1a3324;
+  --color-heat-2: #244d34;
+  --color-heat-3: #3b734e;
+  --color-heat-4: #788c5d;
+  --color-heat-border: #2a2926;
+
+  /* Workflow & Dimension flows */
+  --flow-a: #79776f;
+  --flow-b: #6a9bcc;
+  --flow-c: #9e81b8;
+  --flow-d: #e3b341;
+  --flow-e: #788c5d;
+
+  /* Celestial Scene & Atmosphere */
+  --scene-sky-bg: #141413;
+  --scene-hill-1: #1a221b;
+  --scene-hill-2: #141a15;
+  --scene-grass-0: #233124;
+  --scene-grass-1: #1c271d;
+  --scene-grass-2: #151e16;
+  --scene-star-color: #faf9f5;
+  --scene-sun-core: #f5eed8;
+  --scene-moon-core: #faf9f5;
+
+  /* Fonts */
+  --font-display: "Host Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Host Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-outlier: "Atkinson Hyperlegible Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font-outlier);
+
+  --radius-card: 8px;
+  --radius-pill: 5px;
+  --radius-sm: 4px;
+  --rule-hair: 1px;
+  --shadow-card: none;
+  --tracking-display: -0.025em;
+  --display-weight: 500;
+  --table-header-offset: 0.5px;
+  --os-nav-height: 56px;
+  --backdrop-dim: rgba(10, 10, 9, 0.65);
+
+  /* Compatibility bindings for legacy LifeOS variables */
+  --bg: var(--color-paper);
+  --bg-2: var(--color-paper-2);
+  --surface: var(--color-paper-2);
+  --surface-2: var(--color-paper-3);
+  --border: var(--color-rule);
+  --border-strong: var(--color-rule-2);
+  --text: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --text-tertiary: var(--color-subtle);
+  --accent: var(--color-accent);
+  --accent-soft: var(--color-accent-soft);
+  --accent-strong: #c15c3d;
+  --good: var(--color-ok);
+  --good-soft: var(--color-ok-soft);
+  --danger: var(--color-bad);
+  --danger-soft: var(--color-bad-soft);
+  --warn: var(--color-warn);
+  --warn-soft: var(--color-warn-soft);
+  --card-hover: var(--color-paper-2);
+  --radius-lg: var(--radius-card);
+  --radius-md: var(--radius-pill);
+  --glow-a: rgba(217, 119, 87, 0.05);
+  --glow-b: rgba(106, 155, 204, 0.04);
+  --c-focus: var(--color-cool);
+  --c-habit: var(--color-accent);
+  --c-goal: var(--color-warn);
+  --c-work: var(--color-ok);
+  --c-risk: var(--color-bad);
+  --tone: var(--color-accent);
+  --backdrop-dim: rgba(20, 20, 19, 0.45);
+
+  /* MagicBento tokens (Dark default) */
+  --mb-surface: linear-gradient(180deg, #1a1820 0%, #121116 100%);
+  --mb-edge: rgba(255, 255, 255, 0.07);
+  --mb-highlight: rgba(255, 255, 255, 0.06);
+  --mb-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.85), 0 8px 18px -12px rgba(0, 0, 0, 0.6);
+  --mb-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --mb-tile-edge: rgba(255, 255, 255, 0.07);
+  --mb-tile-highlight: rgba(255, 255, 255, 0.12);
+  --mb-tile-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.7);
+  --mb-well: rgba(255, 255, 255, 0.03);
+  --mb-well-edge: rgba(255, 255, 255, 0.06);
+  --mb-ink: #f4f4f5;
+  --mb-muted: rgba(244, 244, 245, 0.6);
+  --mb-faint: rgba(244, 244, 245, 0.3);
+  --mb-line: rgba(244, 244, 245, 0.1);
+  --mb-secondary: #a1a1aa;
+  --mb-secondary-ink: #121016;
+  --mb-cursor-stroke: rgba(18, 16, 22, 0.9);
+  --mb-ring: rgba(18, 16, 22, 0.85);
+  --mb-focus: rgba(244, 244, 245, 0.5);
+  --mb-glow-alpha: 0.85;
+  --mb-spot-alpha: 0.07;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: #faf9f5;
+  --color-paper-2: #ffffff;
+  --color-paper-3: #f0eee6;
+  --color-ink: #141413;
+  --color-ink-2: #2b2927;
+  --color-muted: #68645c;
+  --color-subtle: #969288;
+  --color-rule: #e3dfd5;
+  --color-rule-2: #cec7b8;
+
+  --color-accent: #b85233;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgba(184, 82, 51, 0.12);
+  --color-focus: #b85233;
+
+  --color-cool: #4878a8;
+  --color-cool-soft: rgba(72, 120, 168, 0.12);
+  --color-ok: #5b753f;
+  --color-ok-soft: rgba(91, 117, 63, 0.12);
+  --color-bad: #c84832;
+  --color-bad-soft: rgba(200, 72, 50, 0.12);
+  --color-warn: #b88619;
+  --color-warn-soft: rgba(184, 134, 25, 0.12);
+
+  --color-heat-0: #f0eee6;
+  --color-heat-1: #d4e3cb;
+  --color-heat-2: #a6c496;
+  --color-heat-3: #78a363;
+  --color-heat-4: #5b753f;
+  --color-heat-border: #e3dfd5;
+
+  --flow-a: #969288;
+  --flow-b: #4878a8;
+  --flow-c: #7b6394;
+  --flow-d: #b88619;
+  --flow-e: #5b753f;
+
+  --scene-sky-bg: #faf9f5;
+  --scene-hill-1: #dce7dc;
+  --scene-hill-2: #cadaca;
+  --scene-grass-0: #8ba986;
+  --scene-grass-1: #789773;
+  --scene-grass-2: #648260;
+  --scene-star-color: #68645c;
+  --scene-sun-core: #c15c3d;
+  --scene-moon-core: #141413;
+
+  --bg: var(--color-paper);
+  --bg-2: var(--color-paper-2);
+  --surface: var(--color-paper-2);
+  --surface-2: var(--color-paper-3);
+  --border: var(--color-rule);
+  --border-strong: var(--color-rule-2);
+  --text: var(--color-ink);
+  --text-secondary: var(--color-muted);
+  --text-tertiary: var(--color-subtle);
+  --accent: var(--color-accent);
+  --accent-soft: var(--color-accent-soft);
+  --accent-strong: #9e462d;
+  --good: var(--color-ok);
+  --good-soft: var(--color-ok-soft);
+  --danger: var(--color-bad);
+  --danger-soft: var(--color-bad-soft);
+  --card-hover: #ffffff;
+  --glow-a: rgba(193, 92, 61, 0.04);
+  --glow-b: rgba(72, 120, 168, 0.04);
+  --c-focus: var(--color-cool);
+  --c-habit: var(--color-accent);
+  --c-goal: var(--color-warn);
+  --c-work: var(--color-ok);
+  --c-risk: var(--color-bad);
+  --tone: var(--color-accent);
+  --backdrop-dim: rgba(20, 20, 19, 0.45);
+
+  /* MagicBento tokens (Light) */
+  --mb-surface: linear-gradient(180deg, #ffffff 0%, #f7f7f9 100%);
+  --mb-edge: rgba(24, 24, 27, 0.08);
+  --mb-highlight: rgba(255, 255, 255, 1);
+  --mb-shadow: 0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16);
+  --mb-tile: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
+  --mb-tile-edge: rgba(24, 24, 27, 0.08);
+  --mb-tile-highlight: rgba(255, 255, 255, 1);
+  --mb-tile-shadow: 0 4px 10px -5px rgba(24, 24, 27, 0.22);
+  --mb-well: rgba(24, 24, 27, 0.025);
+  --mb-well-edge: rgba(24, 24, 27, 0.06);
+  --mb-ink: #18181b;
+  --mb-muted: rgba(24, 24, 27, 0.6);
+  --mb-faint: rgba(24, 24, 27, 0.3);
+  --mb-line: rgba(24, 24, 27, 0.08);
+  --mb-secondary: #71717a;
+  --mb-secondary-ink: #ffffff;
+  --mb-cursor-stroke: #ffffff;
+  --mb-ring: #ffffff;
+  --mb-focus: rgba(24, 24, 27, 0.4);
+  --mb-glow-alpha: 0.5;
+  --mb-spot-alpha: 0.035;
+}

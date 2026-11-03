@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="/assets/storage.js?v=calendar-1"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Connected Markdown notes with per-note formatting and private previews in Claude Console style."
+    />
+    <title>Notes · ReLife Console</title>
+    <script>
+      (function () {
+        try {
+          var t = appStorage.getItem("edi_notes_theme");
+          if (!t)
+            t =
+              appStorage.getItem("edi_os_theme") ||
+              (window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark");
+          document.documentElement.dataset.theme = t;
+        } catch (e) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../../tokens.css" />
+    <link rel="stylesheet" href="static/style.css?v=notes-claude-1" />
+    <script src="/assets/html-escape.js?v=issue19-1"></script>
+    <script src="/assets/app-dialog.js?v=dialog-1" defer></script>
+  </head>
+  <body>
+    <header class="notes-toolbar">
+      <div class="toolbar-left">
+        <div class="title-line">
+          <h1>Notes</h1>
+          <span class="count-pill" id="notesCount">0 notes</span>
+        </div>
+        <p class="toolbar-hint">Double-click a note to edit, drag to move, or connect cards with links.</p>
+      </div>
+      <div class="toolbar-right">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input
+            class="search"
+            id="searchInput"
+            type="search"
+            placeholder="Search notes"
+            aria-label="Search notes"
+          />
+          <kbd>/</kbd>
+        </label>
+        <button
+          class="btn-primary"
+          id="newNoteBtn"
+          title="Add a new note (⌘N)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          New note
+        </button>
+      </div>
+    </header>
+
+    <main class="canvas" id="canvas" aria-label="Notes canvas">
+      <svg class="connections-layer" id="connectionsLayer" aria-label="Note connections"></svg>
+      <div class="sticky skeleton" aria-hidden="true" style="left: 28px; top: 28px; width: 220px; min-height: 160px; pointer-events: none; opacity: 0.85;">
+        <header class="sticky-head" style="margin-bottom: 12px;"><span class="sk" style="width: 70%; height: 16px;"></span></header>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="sk" style="width: 90%; height: 12px;"></span>
+          <span class="sk" style="width: 75%; height: 12px;"></span>
+          <span class="sk" style="width: 82%; height: 12px;"></span>
+          <span class="sk" style="width: 50%; height: 12px;"></span>
+        </div>
+      </div>
+      <div class="sticky skeleton" aria-hidden="true" style="left: 272px; top: 28px; width: 220px; min-height: 160px; pointer-events: none; opacity: 0.85;">
+        <header class="sticky-head" style="margin-bottom: 12px;"><span class="sk" style="width: 80%; height: 16px;"></span></header>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="sk" style="width: 95%; height: 12px;"></span>
+          <span class="sk" style="width: 85%; height: 12px;"></span>
+          <span class="sk" style="width: 60%; height: 12px;"></span>
+        </div>
+      </div>
+      <div class="sticky skeleton" aria-hidden="true" style="left: 28px; top: 216px; width: 220px; min-height: 160px; pointer-events: none; opacity: 0.85;">
+        <header class="sticky-head" style="margin-bottom: 12px;"><span class="sk" style="width: 60%; height: 16px;"></span></header>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="sk" style="width: 85%; height: 12px;"></span>
+          <span class="sk" style="width: 65%; height: 12px;"></span>
+          <span class="sk" style="width: 75%; height: 12px;"></span>
+        </div>
+      </div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-card">
+          <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v6h6"/></svg></span>
+          <strong>Your canvas is empty</strong>
+          <span>Capture a thought, a list or an idea. Notes support Markdown and can be linked together.</span>
+          <button class="btn-primary" type="button" id="emptyNewNote">Create your first note</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="../assets/voice-input.js" defer></script>
+    <script src="static/app.js?v=notes-ui-1" defer></script>
+  </body>
+</html>
