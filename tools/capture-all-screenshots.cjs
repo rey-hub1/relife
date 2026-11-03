@@ -15,8 +15,11 @@ const workspaces = [
   { id: 'finance', hash: '#finance', iframeSelector: 'iframe#finance', name: 'Finance Ledger' },
   { id: 'task', hash: '#task', iframeSelector: 'iframe#task', name: 'Task Manager' },
   { id: 'kanban', hash: '#kanban', iframeSelector: 'iframe#kanban', name: 'Kanban Board' },
+  { id: 'goals', hash: '#goals', iframeSelector: 'iframe#goals', name: 'Growth & Goals' },
+  { id: 'calendar', hash: '#calendar', iframeSelector: 'iframe#calendar', name: 'Calendar' },
   { id: 'assistant', hash: '#assistant', iframeSelector: 'iframe#assistant', name: 'AI Assistant' },
-  { id: 'films', hash: '#films', iframeSelector: 'iframe#films', name: 'Films Journal' }
+  { id: 'films', hash: '#films', iframeSelector: 'iframe#films', name: 'Films Journal' },
+  { id: 'notes', hash: '#notes', iframeSelector: 'iframe#notes', name: 'Notes' }
 ];
 
 async function capture() {

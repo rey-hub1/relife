@@ -62,8 +62,7 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 | **🤖 Assistant** | Interactive AI assistant that chats naturally, runs multi-step tool calls, and queries both internal data and external Notion pages. Read actions run immediately; destructive writes require your one-click approval. |
 | **⏱️ Focus** | Pomodoro workstation with 25/5/15 intervals, daily cycle tracking, ambient audio, LetterGlitch animations, and background-throttling compensation. |
 | **💳 Finance** | Ledger for monthly spending, income streams, cash balances, and financial obligations (debt/loan installments and recurring subscriptions). |
-| **🌱 Growth & Goals** | SMART goals categorized across key life dimensions. Track progress automatically via connected habits or milestone checklists. |
-| **🔥 Habittify** | Daily habit tracking with streaks, weekly consistency charts, and monthly heatmaps supporting Gregorian and Jalali calendars. |
+| **🌱 Growth & Goals** | SMART goals categorized across key life dimensions. Track progress automatically and create scheduled recurring habits synced to daily tasks. |
 | **📋 Kanban** | Multi-board project kanban with drag-and-drop, label filtering, checklists, file attachments, and one-click card conversion into goals. |
 | **✅ Task** | Everyday to-dos synchronized with your Notion Task Database. Grouped by Today, Upcoming, and Completed with full undo support. |
 | **📅 Calendar** | Consolidated monthly and timeline view displaying scheduled events, dated tasks, and financial commitments in one place. |
@@ -89,9 +88,13 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 | :---: | :---: |
 | <img src="docs/media/assistant.webp" width="100%" alt="AI Assistant Cockpit"> | <img src="docs/media/films.webp" width="100%" alt="Films Journal"> |
 
-| ✅ Notion Task Management | 🔥 Daily Habits & Streaks |
+| ✅ Notion Task Management | 🌱 Growth & Goals |
 | :---: | :---: |
-| <img src="docs/media/task.webp" width="100%" alt="Task Management"> | <img src="docs/media/habittify.webp" width="100%" alt="Habittify"> |
+| <img src="docs/media/task.webp" width="100%" alt="Task Management"> | <img src="docs/media/goals.webp" width="100%" alt="Growth & Goals"> |
+
+| 📅 Calendar Schedule | 📝 Notepad & Notes |
+| :---: | :---: |
+| <img src="docs/media/calendar.webp" width="100%" alt="Calendar Schedule"> | <img src="docs/media/notes.webp" width="100%" alt="Notes & Notepad"> |
 
 </div>
 
@@ -241,10 +244,10 @@ relife/
 │   ├── assets/           # Shared CSS design tokens, components, and router
 │   ├── assistant/        # AI Assistant chat interface
 │   ├── calendar/         # Unified calendar app
+│   ├── films/            # Personal watchlist and cinema journal
 │   ├── finance/          # Cashflow & obligations interface
 │   ├── focus/            # Pomodoro timer workstation
-│   ├── goals/            # SMART goals and habit links
-│   ├── habittify/        # Daily habit tracker
+│   ├── goals/            # SMART goals and scheduled habit creation
 │   ├── kanban/           # Multi-project Kanban board
 │   ├── notepad/          # Notion-synced Markdown workspace
 │   ├── notes/            # Sticky notes workspace
