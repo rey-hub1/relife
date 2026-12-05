@@ -2,24 +2,24 @@
 
 # ReLife
 
-**The self-hosted personal operating system and productivity cockpit powered by an AI assistant.**
+**A self-hosted dashboard for habits, goals, focus, tasks, and personal finance.**
 
 *Built upon and adapted from the open-source [LifeOS](https://github.com/edrisranjbar/lifeos) project by [Edris Ranjbar](https://github.com/edrisranjbar).*
 
-Habits, goals, Pomodoro focus, personal finance, Kanban boards, and Notion sync — consolidated in one private dashboard with zero subscriptions and complete data ownership.
+Run a Pomodoro timer, plan work on Kanban boards, track spending, and sync notes or tasks with Notion. The optional AI assistant can read and update workspace data through configured tools.
 
 [![Based on LifeOS](https://img.shields.io/badge/based%20on-edrisranjbar%2Flifeos-6366f1?logo=github)](https://github.com/edrisranjbar/lifeos)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](#requirements)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](#requirements)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)](#requirements)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)](#requirements)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-777bb4?logo=php&logoColor=white)](#quick-start)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](#quick-start)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)](#quick-start)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)](#quick-start)
 [![Docker](https://img.shields.io/badge/Docker-compose_up-2496ed?logo=docker&logoColor=white)](#quick-start)
 [![MCP Server](https://img.shields.io/badge/MCP-15_Tools-39e6ad?logo=anthropic&logoColor=black)](#talk-to-relife-with-ai-mcp)
 
 <br>
 
-**[Quick Start](#quick-start)** · **[Architecture](#architecture)** · **[Workspaces](#workspaces--features)** · **[Screenshots](#app-screenshots)** · **[AI Assistant & MCP](#talk-to-relife-with-ai-mcp)** · **[Notion Sync](#notion-integration)** · **[API](#api--integrations)** · **[Contributing](#contributing)** · **[Credits & Attribution](#credits--attribution)**
+**[Quick Start](#quick-start)** · **[Architecture](#architecture--codebase-map)** · **[Workspaces](#workspaces--features)** · **[Screenshots](#app-screenshots)** · **[AI Assistant & MCP](#talk-to-relife-with-ai-mcp)** · **[Notion Sync](#notion-integration)** · **[API](#api--integrations)** · **[Contributing](#contributing)** · **[Credits & Attribution](#credits--attribution)**
 
 <br>
 
@@ -41,7 +41,7 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 - 🤖 **Native AI Assistant:** An intelligent agent equipped with tools to read your dashboard, create tasks, log expenses, manage debts, and search notes. Designed with an explicit **approval gate** for safe mutations.
 - ⚡ **Zero-Build Vanilla Architecture:** Blazing-fast performance without frontend bundles, npm build steps, or heavyweight frameworks. Clean HTML5, CSS tokens, and Vanilla ES modules.
 - 🔄 **Notion Two-Way Sync:** Seamlessly sync your Notion Task Database, MoneyLine ledgers, and Notion notes with automatic RTL/LTR detection.
-- 🔒 **100% Privacy & Self-Hosted:** Runs on your own hardware or VPS using PostgreSQL or MySQL. Your secrets stay encrypted on your server (AES-256-GCM), not in third-party clouds.
+- 🔒 **Self-hosted:** Run ReLife on your hardware or VPS with PostgreSQL or MySQL. The server encrypts saved integration secrets. Optional services such as Notion and AI providers receive data when you use features that call them.
 - 🔌 **Model Context Protocol (MCP):** Connect Claude Desktop, Cursor, or any MCP client directly to ReLife through 15 pre-built tools.
 
 ---
@@ -72,7 +72,7 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 
 <br>
 
-### 📸 App Screenshots
+### App Screenshots
 
 <div align="center">
 
@@ -102,7 +102,7 @@ Most productivity setups end up fragmented across a dozen disconnected apps: a t
 
 ## Quick Start
 
-You can run ReLife via **Docker** (fastest), with **PHP**, or using the **Node.js** runtime.
+The Docker Compose setup starts ReLife with its database. PHP and Node.js setups use a database you configure separately.
 
 ### 1. Using Docker Compose (Recommended)
 
@@ -128,7 +128,7 @@ Open [http://localhost:8080](http://localhost:8080) and sign in using the creden
 ### 2. Local PHP Setup
 
 **Requirements:**
-- PHP 8.1+ (or PHP 8.5) with extensions: `pdo_pgsql` / `pdo_mysql`, `curl`, `mbstring`
+- PHP 8.1+ with extensions: `pdo_pgsql` / `pdo_mysql`, `curl`, `mbstring`
 - PostgreSQL 14+ or MySQL 8.0+
 
 ```bash
@@ -153,17 +153,14 @@ Open [http://localhost:8000](http://localhost:8000). Tables and migrations will 
 
 ### 3. Node.js & Express Setup
 
-ReLife also includes a Node.js/Express backend option:
+The Express backend uses PostgreSQL and Node.js 20 or later. Configure its database connection with `RELIFE_DB_HOST`, `RELIFE_DB_PORT`, `RELIFE_DB_NAME`, `RELIFE_DB_USER`, and `RELIFE_DB_PASSWORD` in `.env`. Set `RELIFE_SECRET_KEY` for session signing.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server with live reload
+npm ci
 npm run dev
 ```
 
-Server starts at [http://localhost:8000](http://localhost:8000).
+Open [http://localhost:8000](http://localhost:8000) unless you set `PORT` or `RELIFE_PORT`.
 
 ---
 
@@ -246,7 +243,6 @@ relife/
 │   ├── calendar/         # Unified calendar app
 │   ├── films/            # Personal watchlist and cinema journal
 │   ├── finance/          # Cashflow & obligations interface
-│   ├── focus/            # Pomodoro timer workstation
 │   ├── goals/            # SMART goals and scheduled habit creation
 │   ├── kanban/           # Multi-project Kanban board
 │   ├── notepad/          # Notion-synced Markdown workspace
@@ -302,7 +298,7 @@ Check out [`CONTRIBUTING.md`](CONTRIBUTING.md) for deeper technical guidelines.
 
 ## Security & Disclosures
 
-- If you discover a security vulnerability, please do not open a public issue. Submit a private advisory via GitHub's [Security Tab](https://github.com/edrisranjbar/lifeos/security).
+- If you discover a security vulnerability, please do not open a public issue. Submit a private advisory via GitHub's [Security Tab](https://github.com/rey-hub1/relife/security).
 - API keys, passwords, and Notion tokens are sealed using AES-256-GCM and never exposed to the browser interface.
 
 ---
