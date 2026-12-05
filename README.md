@@ -298,7 +298,7 @@ Check out [`CONTRIBUTING.md`](CONTRIBUTING.md) for deeper technical guidelines.
 
 ## Security & Disclosures
 
-- If you discover a security vulnerability, please do not open a public issue. Submit a private advisory via GitHub's [Security Tab](https://github.com/rey-hub1/relife/security).
+- Contact a ReLife maintainer privately to report a security vulnerability.
 - API keys, passwords, and Notion tokens are sealed using AES-256-GCM and never exposed to the browser interface.
 
 ---
